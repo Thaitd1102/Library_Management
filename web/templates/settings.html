@@ -1,0 +1,598 @@
+{% extends "base.html" %}
+
+{% block title %}Cài đặt hệ thống - Hệ thống quản lý thư viện{% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem 0;">
+    <div class="container-fluid" style="max-width: 1400px;">
+        
+        <!-- Header -->
+        <div style="margin-bottom: 2rem;">
+            <h1 style="color: white; font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem;">
+                <i class="bi bi-gear"></i> Cài Đặt Hệ Thống
+            </h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem; margin: 0;">
+                Quản lý và cấu hình các thông số của thư viện
+            </p>
+        </div>
+
+        <!-- Settings Container -->
+        <div style="display: grid; grid-template-columns: 250px 1fr; gap: 1.5rem;">
+            
+            <!-- Left Sidebar Tabs -->
+            <div style="background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.08); height: fit-content;">
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <button class="settings-tab active" data-tab="general" 
+                            style="display: flex; align-items: center; gap: 0.75rem; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; border: none; padding: 0.875rem 1rem; border-radius: 0.5rem; text-align: left; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                        <i class="bi bi-sliders" style="font-size: 1.125rem;"></i>
+                        <span>Cài đặt chung</span>
+                    </button>
+                    <button class="settings-tab" data-tab="library" 
+                            style="display: flex; align-items: center; gap: 0.75rem; background: transparent; color: #6B7280; border: none; padding: 0.875rem 1rem; border-radius: 0.5rem; text-align: left; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                        <i class="bi bi-building" style="font-size: 1.125rem;"></i>
+                        <span>Thư viện</span>
+                    </button>
+                    <button class="settings-tab" data-tab="borrowing" 
+                            style="display: flex; align-items: center; gap: 0.75rem; background: transparent; color: #6B7280; border: none; padding: 0.875rem 1rem; border-radius: 0.5rem; text-align: left; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                        <i class="bi bi-book-half" style="font-size: 1.125rem;"></i>
+                        <span>Mượn/Trả</span>
+                    </button>
+                    <button class="settings-tab" data-tab="fines" 
+                            style="display: flex; align-items: center; gap: 0.75rem; background: transparent; color: #6B7280; border: none; padding: 0.875rem 1rem; border-radius: 0.5rem; text-align: left; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                        <i class="bi bi-cash-coin" style="font-size: 1.125rem;"></i>
+                        <span>Phí phạt</span>
+                    </button>
+                    <button class="settings-tab" data-tab="notifications" 
+                            style="display: flex; align-items: center; gap: 0.75rem; background: transparent; color: #6B7280; border: none; padding: 0.875rem 1rem; border-radius: 0.5rem; text-align: left; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                        <i class="bi bi-bell" style="font-size: 1.125rem;"></i>
+                        <span>Thông báo</span>
+                    </button>
+                    <button class="settings-tab" data-tab="backup" 
+                            style="display: flex; align-items: center; gap: 0.75rem; background: transparent; color: #6B7280; border: none; padding: 0.875rem 1rem; border-radius: 0.5rem; text-align: left; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                        <i class="bi bi-database" style="font-size: 1.125rem;"></i>
+                        <span>Sao lưu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Content Area -->
+            <div style="background: white; border-radius: 1rem; padding: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+                
+                <!-- General Settings Tab -->
+                <div class="settings-content" data-content="general">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #F3F4F6;">
+                        <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #8B5CF6, #EC4899); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-sliders" style="color: white; font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h3 style="color: #1F2937; font-size: 1.5rem; font-weight: 600; margin: 0;">Cài đặt chung</h3>
+                            <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Thông tin cơ bản của thư viện</p>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('settings_update') }}" style="display: grid; gap: 1.5rem;">
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                <i class="bi bi-building"></i> Tên thư viện
+                            </label>
+                            <input type="text" name="library_name" value="Thư viện Trường Đại học ABC" 
+                                   class="form-control" 
+                                   style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                   onfocus="this.style.borderColor='#8B5CF6'; this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.1)';"
+                                   onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                <i class="bi bi-geo-alt"></i> Địa chỉ
+                            </label>
+                            <textarea name="address" rows="3" class="form-control" 
+                                      style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; resize: vertical; transition: all 0.2s;"
+                                      onfocus="this.style.borderColor='#8B5CF6'; this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.1)';"
+                                      onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">123 Đường ABC, Phường XYZ, Quận 1, TP. HCM</textarea>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-telephone"></i> Số điện thoại
+                                </label>
+                                <input type="tel" name="phone" value="028 1234 5678" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#8B5CF6'; this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-envelope"></i> Email
+                                </label>
+                                <input type="email" name="email" value="library@university.edu.vn" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#8B5CF6'; this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                <i class="bi bi-clock"></i> Giờ làm việc
+                            </label>
+                            <input type="text" name="working_hours" value="Thứ 2 - Thứ 6: 8:00 - 17:00 | Thứ 7: 8:00 - 12:00" 
+                                   class="form-control" 
+                                   style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                   onfocus="this.style.borderColor='#8B5CF6'; this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.1)';"
+                                   onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                        </div>
+
+                        <div style="border-top: 2px solid #F3F4F6; padding-top: 1.5rem; margin-top: 1rem;">
+                            <button type="submit" 
+                                    style="background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; border: none; padding: 0.75rem 2rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(139,92,246,0.2);"
+                                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(139,92,246,0.3)';"
+                                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(139,92,246,0.2)';">
+                                <i class="bi bi-check-circle"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Library Settings Tab -->
+                <div class="settings-content" data-content="library" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #F3F4F6;">
+                        <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #10B981, #059669); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-building" style="color: white; font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h3 style="color: #1F2937; font-size: 1.5rem; font-weight: 600; margin: 0;">Cấu hình thư viện</h3>
+                            <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Các thông số hoạt động của thư viện</p>
+                        </div>
+                    </div>
+
+                    <form style="display: grid; gap: 1.5rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-book"></i> Số sách tối đa/độc giả
+                                </label>
+                                <input type="number" name="max_books" value="5" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#10B981'; this.style.boxShadow='0 0 0 3px rgba(16,185,129,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-calendar-range"></i> Thời hạn mượn (ngày)
+                                </label>
+                                <input type="number" name="loan_duration" value="14" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#10B981'; this.style.boxShadow='0 0 0 3px rgba(16,185,129,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-arrow-repeat"></i> Số lần gia hạn tối đa
+                                </label>
+                                <input type="number" name="max_renewals" value="2" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#10B981'; this.style.boxShadow='0 0 0 3px rgba(16,185,129,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-hourglass"></i> Thời gian giữ sách đặt (giờ)
+                                </label>
+                                <input type="number" name="reservation_duration" value="48" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#10B981'; this.style.boxShadow='0 0 0 3px rgba(16,185,129,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.75rem;">
+                                <i class="bi bi-toggles"></i> Tùy chọn khác
+                            </label>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                    <input type="checkbox" class="form-check-input" checked style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
+                                    <span style="color: #374151;">Cho phép đặt trước sách</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                    <input type="checkbox" class="form-check-input" checked style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
+                                    <span style="color: #374151;">Tự động gửi email nhắc hẹn trả</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                    <input type="checkbox" class="form-check-input" style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
+                                    <span style="color: #374151;">Yêu cầu phê duyệt phiếu mượn</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="border-top: 2px solid #F3F4F6; padding-top: 1.5rem; margin-top: 1rem;">
+                            <button type="submit" 
+                                    style="background: linear-gradient(135deg, #10B981, #059669); color: white; border: none; padding: 0.75rem 2rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(16,185,129,0.2);"
+                                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(16,185,129,0.3)';"
+                                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(16,185,129,0.2)';">
+                                <i class="bi bi-check-circle"></i> Lưu cấu hình
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Borrowing Settings Tab -->
+                <div class="settings-content" data-content="borrowing" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #F3F4F6;">
+                        <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #3B82F6, #2563EB); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-book-half" style="color: white; font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h3 style="color: #1F2937; font-size: 1.5rem; font-weight: 600; margin: 0;">Quy định mượn/trả</h3>
+                            <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Các chính sách về mượn và trả sách</p>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, #DBEAFE, #BFDBFE); border-left: 4px solid #3B82F6; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+                        <p style="color: #1E40AF; margin: 0; display: flex; align-items: start; gap: 0.5rem;">
+                            <i class="bi bi-info-circle" style="font-size: 1.25rem; margin-top: 0.125rem;"></i>
+                            <span>Các quy định này sẽ áp dụng cho tất cả độc giả khi mượn sách tại thư viện</span>
+                        </p>
+                    </div>
+
+                    <form style="display: grid; gap: 1.5rem;">
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                <i class="bi bi-card-text"></i> Quy định về thẻ độc giả
+                            </label>
+                            <textarea rows="4" class="form-control" 
+                                      style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; resize: vertical; transition: all 0.2s;"
+                                      onfocus="this.style.borderColor='#3B82F6'; this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.1)';"
+                                      onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">- Thẻ có giá trị 1 năm kể từ ngày kích hoạt
+- Yêu cầu CMND/CCCD khi đăng ký
+- Mất thẻ phải báo ngay và làm lại thẻ mới</textarea>
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                <i class="bi bi-bookmark-check"></i> Quy định về mượn sách
+                            </label>
+                            <textarea rows="5" class="form-control" 
+                                      style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; resize: vertical; transition: all 0.2s;"
+                                      onfocus="this.style.borderColor='#3B82F6'; this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.1)';"
+                                      onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">- Mỗi độc giả được mượn tối đa 5 cuốn cùng lúc
+- Thời hạn mượn: 14 ngày
+- Được gia hạn tối đa 2 lần, mỗi lần 7 ngày
+- Không được cho người khác mượn sách đã mượn
+- Phải giữ gìn sách, không làm hư hỏng</textarea>
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                <i class="bi bi-arrow-return-left"></i> Quy định về trả sách
+                            </label>
+                            <textarea rows="4" class="form-control" 
+                                      style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; resize: vertical; transition: all 0.2s;"
+                                      onfocus="this.style.borderColor='#3B82F6'; this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.1)';"
+                                      onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">- Trả đúng hạn để tránh phạt
+- Trả trước hạn được khuyến khích
+- Sách hư hỏng phải bồi thường theo quy định
+- Sách mất phải mua sách mới cùng loại hoặc bồi thường gấp 2 lần giá sách</textarea>
+                        </div>
+
+                        <div style="border-top: 2px solid #F3F4F6; padding-top: 1.5rem; margin-top: 1rem;">
+                            <button type="submit" 
+                                    style="background: linear-gradient(135deg, #3B82F6, #2563EB); color: white; border: none; padding: 0.75rem 2rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(59,130,246,0.2);"
+                                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(59,130,246,0.3)';"
+                                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(59,130,246,0.2)';">
+                                <i class="bi bi-check-circle"></i> Cập nhật quy định
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Fines Settings Tab -->
+                <div class="settings-content" data-content="fines" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #F3F4F6;">
+                        <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #F59E0B, #D97706); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-cash-coin" style="color: white; font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h3 style="color: #1F2937; font-size: 1.5rem; font-weight: 600; margin: 0;">Cấu hình phí phạt</h3>
+                            <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Mức phạt và các khoản phí</p>
+                        </div>
+                    </div>
+
+                    <form style="display: grid; gap: 1.5rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-calendar-x"></i> Phạt trả muộn (VNĐ/ngày)
+                                </label>
+                                <input type="number" name="late_fee" value="5000" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#F59E0B'; this.style.boxShadow='0 0 0 3px rgba(245,158,11,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-bookmark-x"></i> Phạt làm mất sách (%)
+                                </label>
+                                <input type="number" name="lost_fee_percent" value="200" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#F59E0B'; this.style.boxShadow='0 0 0 3px rgba(245,158,11,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                                <small style="color: #6B7280; display: block; margin-top: 0.375rem;">% giá sách gốc</small>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-file-earmark-break"></i> Phạt làm hư sách (VNĐ)
+                                </label>
+                                <input type="number" name="damage_fee" value="50000" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#F59E0B'; this.style.boxShadow='0 0 0 3px rgba(245,158,11,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                            <div>
+                                <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                    <i class="bi bi-credit-card"></i> Phí làm lại thẻ (VNĐ)
+                                </label>
+                                <input type="number" name="card_replacement_fee" value="20000" class="form-control" 
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                       onfocus="this.style.borderColor='#F59E0B'; this.style.boxShadow='0 0 0 3px rgba(245,158,11,0.1)';"
+                                       onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #FEF3C7, #FDE68A); border-left: 4px solid #F59E0B; padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="color: #92400E; font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem;">
+                                <i class="bi bi-exclamation-triangle"></i> Chú ý
+                            </h4>
+                            <ul style="color: #92400E; margin: 0; padding-left: 1.5rem;">
+                                <li>Phí phạt sẽ được tính tự động khi trả sách muộn</li>
+                                <li>Độc giả không thể mượn sách mới khi còn nợ phí phạt</li>
+                                <li>Phí phạt cần được thanh toán trong vòng 30 ngày</li>
+                            </ul>
+                        </div>
+
+                        <div style="border-top: 2px solid #F3F4F6; padding-top: 1.5rem; margin-top: 1rem;">
+                            <button type="submit" 
+                                    style="background: linear-gradient(135deg, #F59E0B, #D97706); color: white; border: none; padding: 0.75rem 2rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(245,158,11,0.2);"
+                                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(245,158,11,0.3)';"
+                                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(245,158,11,0.2)';">
+                                <i class="bi bi-check-circle"></i> Lưu cấu hình phí
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Notifications Settings Tab -->
+                <div class="settings-content" data-content="notifications" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #F3F4F6;">
+                        <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #EF4444, #DC2626); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-bell" style="color: white; font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h3 style="color: #1F2937; font-size: 1.5rem; font-weight: 600; margin: 0;">Cấu hình thông báo</h3>
+                            <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Quản lý email và thông báo tự động</p>
+                        </div>
+                    </div>
+
+                    <form style="display: grid; gap: 1.5rem;">
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 600; margin-bottom: 1rem; font-size: 1.125rem;">
+                                <i class="bi bi-toggles2"></i> Loại thông báo
+                            </label>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.5rem; border: 2px solid #E5E7EB;">
+                                    <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; margin-bottom: 0.5rem;">
+                                        <input type="checkbox" class="form-check-input" checked style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
+                                        <span style="color: #1F2937; font-weight: 500;">Nhắc nhở trả sách sắp đến hạn</span>
+                                    </label>
+                                    <p style="color: #6B7280; font-size: 0.875rem; margin: 0; padding-left: 2rem;">Gửi email trước 3 ngày khi sắp đến hạn trả</p>
+                                </div>
+
+                                <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.5rem; border: 2px solid #E5E7EB;">
+                                    <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; margin-bottom: 0.5rem;">
+                                        <input type="checkbox" class="form-check-input" checked style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
+                                        <span style="color: #1F2937; font-weight: 500;">Thông báo trả sách quá hạn</span>
+                                    </label>
+                                    <p style="color: #6B7280; font-size: 0.875rem; margin: 0; padding-left: 2rem;">Gửi email ngay khi quá hạn và nhắc lại mỗi 3 ngày</p>
+                                </div>
+
+                                <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.5rem; border: 2px solid #E5E7EB;">
+                                    <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; margin-bottom: 0.5rem;">
+                                        <input type="checkbox" class="form-check-input" checked style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
+                                        <span style="color: #1F2937; font-weight: 500;">Xác nhận phiếu mượn</span>
+                                    </label>
+                                    <p style="color: #6B7280; font-size: 0.875rem; margin: 0; padding-left: 2rem;">Gửi email xác nhận khi phiếu mượn được duyệt</p>
+                                </div>
+
+                                <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.5rem; border: 2px solid #E5E7EB;">
+                                    <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; margin-bottom: 0.5rem;">
+                                        <input type="checkbox" class="form-check-input" style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
+                                        <span style="color: #1F2937; font-weight: 500;">Sách mới về thư viện</span>
+                                    </label>
+                                    <p style="color: #6B7280; font-size: 0.875rem; margin: 0; padding-left: 2rem;">Thông báo cho độc giả khi có sách mới</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">
+                                <i class="bi bi-envelope"></i> Email gửi thông báo
+                            </label>
+                            <input type="email" value="noreply@library.edu.vn" class="form-control" 
+                                   style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; transition: all 0.2s;"
+                                   onfocus="this.style.borderColor='#EF4444'; this.style.boxShadow='0 0 0 3px rgba(239,68,68,0.1)';"
+                                   onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';">
+                        </div>
+
+                        <div style="border-top: 2px solid #F3F4F6; padding-top: 1.5rem; margin-top: 1rem;">
+                            <button type="submit" 
+                                    style="background: linear-gradient(135deg, #EF4444, #DC2626); color: white; border: none; padding: 0.75rem 2rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(239,68,68,0.2);"
+                                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(239,68,68,0.3)';"
+                                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(239,68,68,0.2)';">
+                                <i class="bi bi-check-circle"></i> Lưu cấu hình thông báo
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Backup Settings Tab -->
+                <div class="settings-content" data-content="backup" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #F3F4F6;">
+                        <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #6366F1, #4F46E5); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-database" style="color: white; font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h3 style="color: #1F2937; font-size: 1.5rem; font-weight: 600; margin: 0;">Sao lưu dữ liệu</h3>
+                            <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Quản lý backup và khôi phục</p>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; gap: 1.5rem;">
+                        <!-- Backup Now -->
+                        <div style="background: linear-gradient(135deg, #E0E7FF, #C7D2FE); padding: 1.5rem; border-radius: 0.75rem; border: 2px solid #6366F1;">
+                            <h4 style="color: #4338CA; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="bi bi-cloud-arrow-up"></i> Sao lưu ngay
+                            </h4>
+                            <p style="color: #4338CA; margin-bottom: 1rem;">Tạo bản sao lưu toàn bộ dữ liệu hiện tại của hệ thống</p>
+                            <button type="button" 
+                                    style="background: linear-gradient(135deg, #6366F1, #4F46E5); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(99,102,241,0.2);"
+                                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(99,102,241,0.3)';"
+                                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(99,102,241,0.2)';">
+                                <i class="bi bi-download"></i> Tạo bản sao lưu
+                            </button>
+                        </div>
+
+                        <!-- Auto Backup -->
+                        <div style="background: #F9FAFB; padding: 1.5rem; border-radius: 0.75rem; border: 2px solid #E5E7EB;">
+                            <h4 style="color: #1F2937; font-weight: 600; margin-bottom: 1rem;">
+                                <i class="bi bi-clock-history"></i> Sao lưu tự động
+                            </h4>
+                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                    <input type="checkbox" class="form-check-input" checked style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
+                                    <span style="color: #374151; font-weight: 500;">Bật sao lưu tự động</span>
+                                </label>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">Tần suất</label>
+                                    <select class="form-select" style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.625rem;">
+                                        <option>Hàng ngày</option>
+                                        <option selected>Hàng tuần</option>
+                                        <option>Hàng tháng</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem;">Giờ thực hiện</label>
+                                    <input type="time" value="02:00" class="form-control" style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.625rem;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Backup History -->
+                        <div>
+                            <h4 style="color: #1F2937; font-weight: 600; margin-bottom: 1rem;">
+                                <i class="bi bi-list-ul"></i> Lịch sử sao lưu
+                            </h4>
+                            <div style="border: 2px solid #E5E7EB; border-radius: 0.75rem; overflow: hidden;">
+                                <div style="background: #F9FAFB; padding: 1rem; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; border-bottom: 2px solid #E5E7EB; font-weight: 600; color: #6B7280;">
+                                    <span>Tên file</span>
+                                    <span>Kích thước</span>
+                                    <span>Ngày tạo</span>
+                                    <span>Thao tác</span>
+                                </div>
+                                <div style="background: white; padding: 1rem; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; align-items: center; border-bottom: 1px solid #F3F4F6;">
+                                    <span style="color: #374151; font-weight: 500;">backup_2024-12-26.sql</span>
+                                    <span style="color: #6B7280;">15.2 MB</span>
+                                    <span style="color: #6B7280;">26/12/2024</span>
+                                    <div>
+                                        <button style="background: #3B82F6; color: white; border: none; padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; cursor: pointer; margin-right: 0.5rem;">
+                                            <i class="bi bi-download"></i>
+                                        </button>
+                                        <button style="background: #10B981; color: white; border: none; padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; cursor: pointer;">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div style="background: white; padding: 1rem; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; align-items: center; border-bottom: 1px solid #F3F4F6;">
+                                    <span style="color: #374151; font-weight: 500;">backup_2024-12-19.sql</span>
+                                    <span style="color: #6B7280;">14.8 MB</span>
+                                    <span style="color: #6B7280;">19/12/2024</span>
+                                    <div>
+                                        <button style="background: #3B82F6; color: white; border: none; padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; cursor: pointer; margin-right: 0.5rem;">
+                                            <i class="bi bi-download"></i>
+                                        </button>
+                                        <button style="background: #10B981; color: white; border: none; padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; cursor: pointer;">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div style="background: white; padding: 1rem; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; align-items: center;">
+                                    <span style="color: #374151; font-weight: 500;">backup_2024-12-12.sql</span>
+                                    <span style="color: #6B7280;">14.5 MB</span>
+                                    <span style="color: #6B7280;">12/12/2024</span>
+                                    <div>
+                                        <button style="background: #3B82F6; color: white; border: none; padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; cursor: pointer; margin-right: 0.5rem;">
+                                            <i class="bi bi-download"></i>
+                                        </button>
+                                        <button style="background: #10B981; color: white; border: none; padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; cursor: pointer;">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Tab switching functionality
+document.querySelectorAll('.settings-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        const targetTab = this.getAttribute('data-tab');
+        
+        // Update tab styles
+        document.querySelectorAll('.settings-tab').forEach(t => {
+            t.style.background = 'transparent';
+            t.style.color = '#6B7280';
+        });
+        this.style.background = 'linear-gradient(135deg, #8B5CF6, #EC4899)';
+        this.style.color = 'white';
+        
+        // Update content visibility
+        document.querySelectorAll('.settings-content').forEach(content => {
+            content.style.display = 'none';
+        });
+        document.querySelector(`[data-content="${targetTab}"]`).style.display = 'block';
+    });
+});
+
+// Hover effects for inactive tabs
+document.querySelectorAll('.settings-tab').forEach(tab => {
+    tab.addEventListener('mouseenter', function() {
+        if (this.style.background === 'transparent') {
+            this.style.background = '#F3F4F6';
+        }
+    });
+    tab.addEventListener('mouseleave', function() {
+        if (this.style.color === 'rgb(107, 114, 128)') {
+            this.style.background = 'transparent';
+        }
+    });
+});
+</script>
+
+{% endblock %}

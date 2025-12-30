@@ -1,0 +1,509 @@
+{% extends "base.html" %}
+
+{% block title %}Phiếu đang mượn - Hệ thống quản lý thư viện{% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem 0;">
+    <div class="container-fluid" style="max-width: 1400px;">
+        
+        <!-- Header -->
+        <div style="margin-bottom: 2rem;">
+            <h1 style="color: white; font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem;">
+                <i class="bi bi-book-half"></i> Quản Lý Mượn/Trả Sách
+            </h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem; margin: 0;">
+                Theo dõi các phiếu mượn đang hoạt động
+            </p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Đang mượn -->
+            <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;" 
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.15)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #10B981, #059669); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-book-half" style="font-size: 1.5rem; color: white;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Đang mượn</p>
+                        <p style="color: #1F2937; font-size: 2rem; font-weight: 700; margin: 0;">{{ borrowed_count }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trả hôm nay -->
+            <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;" 
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.15)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #3B82F6, #2563EB); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-check-circle" style="font-size: 1.5rem; color: white;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Trả hôm nay</p>
+                        <p style="color: #1F2937; font-size: 2rem; font-weight: 700; margin: 0;">{{ returned_today }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quá hạn -->
+            <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;" 
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.15)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #EF4444, #DC2626); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 1.5rem; color: white;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Quá hạn</p>
+                        <p style="color: #1F2937; font-size: 2rem; font-weight: 700; margin: 0;">{{ overdue_count }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chờ duyệt -->
+            <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;" 
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.15)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #F59E0B, #D97706); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-hourglass-split" style="font-size: 1.5rem; color: white;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Chờ duyệt</p>
+                        <p style="color: #1F2937; font-size: 2rem; font-weight: 700; margin: 0;">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div style="background: white; border-radius: 1rem; padding: 0.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{{ url_for('borrow_slips') }}" 
+                   style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 500; text-decoration: none; transition: all 0.2s ease; color: #6B7280;"
+                   onmouseover="this.style.background='#F3F4F6';" onmouseout="this.style.background='transparent';">
+                    <i class="bi bi-list-ul"></i> Tất cả
+                </a>
+                <a href="{{ url_for('borrow_pending') }}" 
+                   style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 500; text-decoration: none; transition: all 0.2s ease; color: #6B7280;"
+                   onmouseover="this.style.background='#F3F4F6';" onmouseout="this.style.background='transparent';">
+                    <i class="bi bi-hourglass-split"></i> Chờ duyệt
+                </a>
+                <a href="{{ url_for('borrow_borrowed') }}" 
+                   style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 500; text-decoration: none; transition: all 0.2s ease; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white;">
+                    <i class="bi bi-book-half"></i> Đang mượn
+                </a>
+            </div>
+        </div>
+
+        <!-- Borrowed List -->
+        <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid #F3F4F6;">
+                <div style="width: 2.5rem; height: 2.5rem; background: linear-gradient(135deg, #10B981, #059669); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-book-half" style="color: white; font-size: 1.25rem;"></i>
+                </div>
+                <h5 style="color: #1F2937; font-size: 1.125rem; font-weight: 600; margin: 0;">Danh sách phiếu đang mượn</h5>
+            </div>
+
+            {% if borrowed_slips %}
+                <div class="table-responsive">
+                    <table class="table table-hover" style="margin-bottom: 0;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #E5E7EB;">
+                                <th style="padding: 1rem; color: #6B7280; font-weight: 600; font-size: 0.875rem;">Mã phiếu</th>
+                                <th style="padding: 1rem; color: #6B7280; font-weight: 600; font-size: 0.875rem;">Độc giả</th>
+                                <th style="padding: 1rem; color: #6B7280; font-weight: 600; font-size: 0.875rem;">Sách</th>
+                                <th style="padding: 1rem; color: #6B7280; font-weight: 600; font-size: 0.875rem;">Ngày mượn</th>
+                                <th style="padding: 1rem; color: #6B7280; font-weight: 600; font-size: 0.875rem;">Hạn trả</th>
+                                <th style="padding: 1rem; color: #6B7280; font-weight: 600; font-size: 0.875rem;">Trạng thái</th>
+                                <th style="padding: 1rem; color: #6B7280; font-weight: 600; font-size: 0.875rem; text-align: center;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for slip in borrowed_slips %}
+                            {% set overdue = (today - slip.due_date).days if slip.due_date < today else 0 %}
+                            <tr style="border-bottom: 1px solid #F3F4F6; transition: background 0.2s; {% if overdue > 0 %}background: #FEF2F2;{% endif %}" 
+                                onmouseover="this.style.background='{% if overdue > 0 %}#FEE2E2{% else %}#F9FAFB{% endif %}';" 
+                                onmouseout="this.style.background='{% if overdue > 0 %}#FEF2F2{% else %}white{% endif %}';">
+                                <td style="padding: 1rem; color: #1F2937; font-weight: 600;">#{{ slip.slip_id }}</td>
+                                <td style="padding: 1rem; color: #374151;">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        <div style="width: 2.5rem; height: 2.5rem; background: linear-gradient(135deg, #8B5CF6, #EC4899); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem;">
+                                            {{ slip.user.full_name[0] }}
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 500;">{{ slip.user.full_name }}</div>
+                                            <div style="font-size: 0.75rem; color: #9CA3AF;">{{ slip.user.card_number }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding: 1rem; color: #374151;">
+                                    {% for detail in slip.borrow_details %}
+                                        {% if not detail.actual_return_date %}
+                                        <div style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                            <i class="bi bi-book" style="color: #8B5CF6;"></i>
+                                            <span>{{ detail.book_copy.book.title }}</span>
+                                            <small style="color: #9CA3AF;">({{ detail.book_copy.barcode }})</small>
+                                        </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </td>
+                                <td style="padding: 1rem; color: #374151;">
+                                    <i class="bi bi-calendar-event" style="color: #8B5CF6;"></i>
+                                    {{ slip.borrow_date.strftime('%d/%m/%Y') }}
+                                </td>
+                                <td style="padding: 1rem; color: #374151;">
+                                    <i class="bi bi-calendar-check" style="color: #EC4899;"></i>
+                                    {{ slip.due_date.strftime('%d/%m/%Y') }}
+                                </td>
+                                <td style="padding: 1rem;">
+                                    {% if overdue > 0 %}
+                                        <span style="display: inline-flex; align-items: center; gap: 0.375rem; background: linear-gradient(135deg, #FEE2E2, #FECACA); color: #991B1B; padding: 0.375rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">
+                                            <i class="bi bi-exclamation-triangle"></i> Quá hạn {{ overdue }} ngày
+                                        </span>
+                                    {% elif (slip.due_date - today).days <= 3 %}
+                                        <span style="display: inline-flex; align-items: center; gap: 0.375rem; background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #92400E; padding: 0.375rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">
+                                            <i class="bi bi-clock"></i> Sắp hết hạn
+                                        </span>
+                                    {% else %}
+                                        <span style="display: inline-flex; align-items: center; gap: 0.375rem; background: linear-gradient(135deg, #D1FAE5, #A7F3D0); color: #065F46; padding: 0.375rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">
+                                            <i class="bi bi-check-circle"></i> Bình thường
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <button type="button" data-bs-toggle="modal" data-bs-target="#returnModal{{ slip.slip_id }}"
+                                       style="display: inline-flex; align-items: center; gap: 0.375rem; background: linear-gradient(145deg, #8B5CF6, #EC4899); color: white; padding: 0.5rem 1rem; border: none; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.3s; box-shadow: 4px 4px 12px rgba(139,92,246,0.3), -2px -2px 8px rgba(236,72,153,0.2);"
+                                       onmouseover="this.style.transform='translateY(-3px) scale(1.02)'; this.style.boxShadow='6px 6px 20px rgba(139,92,246,0.4), -3px -3px 12px rgba(236,72,153,0.3), inset 0 0 0 rgba(255,255,255,0.1)';"
+                                       onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='4px 4px 12px rgba(139,92,246,0.3), -2px -2px 8px rgba(236,72,153,0.2)';">
+                                        <i class="bi bi-arrow-return-left"></i> Trả sách
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 3rem 1rem;">
+                    <div style="width: 5rem; height: 5rem; background: linear-gradient(135deg, #DBEAFE, #BFDBFE); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                        <i class="bi bi-info-circle" style="font-size: 2.5rem; color: #3B82F6;"></i>
+                    </div>
+                    <h3 style="color: #374151; font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">
+                        Không có phiếu đang mượn
+                    </h3>
+                    <p style="color: #6B7280; margin: 0;">
+                        Hiện tại không có phiếu mượn nào đang hoạt động
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Return Modals - Inside content block but outside container -->
+{% for slip in borrowed_slips %}
+{% set overdue_days = (today - slip.due_date).days if slip.due_date < today else 0 %}
+<div class="modal fade" id="returnModal{{ slip.slip_id }}" tabindex="-1" aria-labelledby="returnModalLabel{{ slip.slip_id }}" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content" style="border: none; border-radius: 1rem; overflow: hidden;">
+            <!-- Modal Header -->
+            <div class="modal-header" style="background: linear-gradient(145deg, #8B5CF6, #EC4899, #F59E0B); border: none; padding: 1.5rem;">
+                <h5 class="modal-title" id="returnModalLabel{{ slip.slip_id }}" style="color: white; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-arrow-return-left"></i> Trả sách - Phiếu {{ slip.slip_code }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body" style="padding: 1.5rem; background: #F9FAFB;">
+                <!-- Info Cards Row -->
+                <div class="row mb-4">
+                    <!-- User Info -->
+                    <div class="col-md-6 mb-3">
+                        <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                            <h6 style="color: #374151; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="bi bi-person" style="color: #3B82F6;"></i> Thông tin độc giả
+                            </h6>
+                            <div style="font-size: 0.9rem;">
+                                <p style="margin-bottom: 0.75rem;"><strong style="color: #6B7280;">Họ tên:</strong> <span style="color: #1F2937;">{{ slip.user.full_name }}</span></p>
+                                <p style="margin-bottom: 0.75rem;"><strong style="color: #6B7280;">Số thẻ:</strong> <span style="color: #1F2937;">{{ slip.user.card_number }}</span></p>
+                                <p style="margin-bottom: 0.75rem;"><strong style="color: #6B7280;">Điện thoại:</strong> <span style="color: #1F2937;">{{ slip.user.phone }}</span></p>
+                                <p style="margin-bottom: 0;"><strong style="color: #6B7280;">Trạng thái thẻ:</strong>
+                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {% if slip.user.card_status.value == 'active' %}#D1FAE5{% else %}#FEE2E2{% endif %}; color: {% if slip.user.card_status.value == 'active' %}#065F46{% else %}#991B1B{% endif %};">
+                                        {{ 'Hoạt động' if slip.user.card_status.value == 'active' else slip.user.card_status.value }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Borrow Info -->
+                    <div class="col-md-6 mb-3">
+                        <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                            <h6 style="color: #374151; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="bi bi-calendar" style="color: #8B5CF6;"></i> Thông tin phiếu mượn
+                            </h6>
+                            <div style="font-size: 0.9rem;">
+                                <p style="margin-bottom: 0.75rem;"><strong style="color: #6B7280;">Ngày mượn:</strong> <span style="color: #1F2937;">{{ slip.borrow_date.strftime('%d/%m/%Y') }}</span></p>
+                                <p style="margin-bottom: 0.75rem;"><strong style="color: #6B7280;">Hạn trả:</strong> <span style="color: #1F2937;">{{ slip.due_date.strftime('%d/%m/%Y') }}</span></p>
+                                {% if overdue_days > 0 %}
+                                <p style="margin-bottom: 0.75rem;">
+                                    <strong style="color: #DC2626;">Quá hạn:</strong>
+                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: #FEE2E2; color: #991B1B;">
+                                        <i class="bi bi-exclamation-triangle"></i> {{ overdue_days }} ngày
+                                    </span>
+                                </p>
+                                <p style="margin-bottom: 0;">
+                                    <strong style="color: #6B7280;">Phạt quá hạn dự kiến:</strong>
+                                    <span style="color: #DC2626; font-weight: 700; font-size: 1.1rem;">{{ "{:,.0f}".format(overdue_days * 5000) }}đ</span>
+                                    <small style="color: #6B7280; display: block; margin-top: 0.25rem;">(5,000đ/ngày, tối đa 500,000đ)</small>
+                                </p>
+                                {% else %}
+                                <p style="margin-bottom: 0;">
+                                    <strong style="color: #059669;">✓ Trả đúng hạn</strong>
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Return Form -->
+                <form method="POST" action="{{ url_for('process_return', slip_id=slip.slip_id) }}" id="returnForm{{ slip.slip_id }}">
+                    <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <h6 style="color: #374151; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="bi bi-list-check" style="color: #10B981;"></i> Danh sách sách cần trả ({{ slip.borrow_details|length }})
+                        </h6>
+
+                        {% for detail in slip.borrow_details %}
+                        {% if not detail.actual_return_date %}
+                        <div style="background: linear-gradient(135deg, #F9FAFB, #F3F4F6); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.25rem; border-left: 4px solid #10B981;">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <h6 style="color: #1F2937; font-weight: 600; margin-bottom: 0.5rem;">{{ detail.book_copy.book.title }}</h6>
+                                    <div style="font-size: 0.85rem; color: #6B7280; line-height: 1.6;">
+                                        <div><i class="bi bi-upc-scan"></i> <strong>Barcode:</strong> <code style="background: white; padding: 0.125rem 0.375rem; border-radius: 0.25rem; color: #1F2937;">{{ detail.book_copy.barcode }}</code></div>
+                                        <div><i class="bi bi-geo-alt"></i> <strong>Vị trí:</strong> {{ detail.book_copy.location }}</div>
+                                        <div><i class="bi bi-currency-dollar"></i> <strong>Giá sách:</strong> <span style="color: #059669; font-weight: 600;">{{ "{:,.0f}".format(detail.book_copy.book.price if detail.book_copy.book.price else 100000) }}đ</span></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-7">
+                                    <div class="mb-3">
+                                        <label class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">Trạng thái trả sách <span style="color: #DC2626;">*</span></label>
+                                        <select class="form-select return-status" name="status_{{ detail.detail_id }}" 
+                                                onchange="updateReturnStatus{{ slip.slip_id }}({{ detail.detail_id }}, {{ detail.book_copy.book.price if detail.book_copy.book.price else 100000 }}, {{ overdue_days }})" 
+                                                required style="font-size: 0.9rem;">
+                                            <option value="">-- Chọn trạng thái --</option>
+                                            <option value="returned">✓ Trả đầy đủ</option>
+                                            <option value="lost">✗ Mất sách</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3" id="conditionDiv{{ slip.slip_id }}_{{ detail.detail_id }}" style="display: none;">
+                                        <label class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">Tình trạng sách</label>
+                                        <select class="form-select" name="condition_{{ detail.detail_id }}" 
+                                                onchange="updateConditionFine{{ slip.slip_id }}({{ detail.detail_id }}, {{ detail.book_copy.book.price if detail.book_copy.book.price else 100000 }}, {{ overdue_days }})"
+                                                style="font-size: 0.9rem;">
+                                            <option value="good">✓ Tốt - Nguyên vẹn, không hư hỏng</option>
+                                            <option value="fair" selected>◐ Bình thường - Có dấu cũ nhẹ</option>
+                                            <option value="damaged">✗ Hư hỏng - Rách, ướt, mất trang (phạt 30% giá)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">Ghi chú</label>
+                                        <input type="text" class="form-control" name="notes_{{ detail.detail_id }}" 
+                                               placeholder="Ghi chú tình trạng sách..." style="font-size: 0.9rem;">
+                                    </div>
+
+                                    <!-- Rating & Feedback Section -->
+                                    <div class="mb-3" style="background: linear-gradient(135deg, #FAF5FF, #FCE7F3); border-radius: 0.75rem; padding: 1rem; border: 2px solid #E9D5FF;">
+                                        <label class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                                            <i class="bi bi-star-fill" style="color: #F59E0B;"></i> Đánh giá sách
+                                        </label>
+                                        
+                                        <!-- Star Rating -->
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                                            <div class="star-rating" style="display: flex; gap: 0.25rem;">
+                                                <i class="bi bi-star-fill rating-star" data-detail-id="{{ detail.detail_id }}" data-rating="1" style="font-size: 1.5rem; color: #D1D5DB; cursor: pointer; transition: all 0.2s;" onmouseover="highlightStars({{ slip.slip_id }}, {{ detail.detail_id }}, 1)" onmouseout="resetStars({{ slip.slip_id }}, {{ detail.detail_id }})" onclick="setRating({{ slip.slip_id }}, {{ detail.detail_id }}, 1)"></i>
+                                                <i class="bi bi-star-fill rating-star" data-detail-id="{{ detail.detail_id }}" data-rating="2" style="font-size: 1.5rem; color: #D1D5DB; cursor: pointer; transition: all 0.2s;" onmouseover="highlightStars({{ slip.slip_id }}, {{ detail.detail_id }}, 2)" onmouseout="resetStars({{ slip.slip_id }}, {{ detail.detail_id }})" onclick="setRating({{ slip.slip_id }}, {{ detail.detail_id }}, 2)"></i>
+                                                <i class="bi bi-star-fill rating-star" data-detail-id="{{ detail.detail_id }}" data-rating="3" style="font-size: 1.5rem; color: #D1D5DB; cursor: pointer; transition: all 0.2s;" onmouseover="highlightStars({{ slip.slip_id }}, {{ detail.detail_id }}, 3)" onmouseout="resetStars({{ slip.slip_id }}, {{ detail.detail_id }})" onclick="setRating({{ slip.slip_id }}, {{ detail.detail_id }}, 3)"></i>
+                                                <i class="bi bi-star-fill rating-star" data-detail-id="{{ detail.detail_id }}" data-rating="4" style="font-size: 1.5rem; color: #D1D5DB; cursor: pointer; transition: all 0.2s;" onmouseover="highlightStars({{ slip.slip_id }}, {{ detail.detail_id }}, 4)" onmouseout="resetStars({{ slip.slip_id }}, {{ detail.detail_id }})" onclick="setRating({{ slip.slip_id }}, {{ detail.detail_id }}, 4)"></i>
+                                                <i class="bi bi-star-fill rating-star" data-detail-id="{{ detail.detail_id }}" data-rating="5" style="font-size: 1.5rem; color: #D1D5DB; cursor: pointer; transition: all 0.2s;" onmouseover="highlightStars({{ slip.slip_id }}, {{ detail.detail_id }}, 5)" onmouseout="resetStars({{ slip.slip_id }}, {{ detail.detail_id }})" onclick="setRating({{ slip.slip_id }}, {{ detail.detail_id }}, 5)"></i>
+                                            </div>
+                                            <span id="ratingText{{ slip.slip_id }}_{{ detail.detail_id }}" style="color: #6B7280; font-size: 0.875rem; margin-left: 0.5rem;">Chưa đánh giá</span>
+                                        </div>
+                                        <input type="hidden" name="rating_{{ detail.detail_id }}" id="ratingValue{{ slip.slip_id }}_{{ detail.detail_id }}" value="0">
+                                        
+                                        <!-- Feedback Textarea -->
+                                        <div>
+                                            <label class="form-label" style="font-weight: 500; color: #374151; font-size: 0.8rem;">Nhận xét của bạn</label>
+                                            <textarea class="form-control" name="feedback_{{ detail.detail_id }}" rows="2" 
+                                                      placeholder="Chia sẻ cảm nhận của bạn về cuốn sách này..." 
+                                                      style="font-size: 0.9rem; border-color: #E9D5FF; resize: none;"
+                                                      onfocus="this.style.borderColor='#8B5CF6'; this.style.boxShadow='0 0 0 3px rgba(139, 92, 246, 0.1)'"
+                                                      onblur="this.style.borderColor='#E9D5FF'; this.style.boxShadow='none'"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- Fine Preview -->
+                                    <div id="finePreview{{ slip.slip_id }}_{{ detail.detail_id }}" class="alert" style="display: none; background: linear-gradient(135deg, #FEF3C7, #FDE68A); border-left: 4px solid #F59E0B; padding: 0.75rem; margin-bottom: 0;">
+                                        <strong style="color: #92400E;">Tổng phạt:</strong> <span id="fineAmount{{ slip.slip_id }}_{{ detail.detail_id }}" style="color: #78350F; font-weight: 700; font-size: 1.1rem;">0đ</span>
+                                        <div id="fineBreakdown{{ slip.slip_id }}_{{ detail.detail_id }}" class="small mt-2" style="color: #92400E;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer" style="background: white; border: none; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong style="color: #374151; font-size: 1rem;">Tổng tiền phạt:</strong> 
+                    <span id="totalFine{{ slip.slip_id }}" style="color: #DC2626; font-size: 1.5rem; font-weight: 700; margin-left: 0.5rem;">0đ</span>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button type="button" class="btn" data-bs-dismiss="modal"
+                            style="background: linear-gradient(145deg, #6B7280, #4B5563); color: white; padding: 0.625rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 500; transition: all 0.3s; box-shadow: 4px 4px 12px rgba(107,114,128,0.3), -2px -2px 8px rgba(75,85,99,0.2);"
+                            onmouseover="this.style.transform='translateY(-3px) scale(1.02)'; this.style.boxShadow='6px 6px 20px rgba(107,114,128,0.4), -3px -3px 12px rgba(75,85,99,0.3), inset 0 0 0 rgba(255,255,255,0.1)';"
+                            onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='4px 4px 12px rgba(107,114,128,0.3), -2px -2px 8px rgba(75,85,99,0.2)';">
+                        <i class="bi bi-x"></i> Hủy
+                    </button>
+                    <button type="submit" form="returnForm{{ slip.slip_id }}" class="btn"
+                            style="background: linear-gradient(145deg, #8B5CF6, #EC4899); color: white; padding: 0.625rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 500; transition: all 0.3s; box-shadow: 4px 4px 12px rgba(139,92,246,0.3), -2px -2px 8px rgba(236,72,153,0.2);"
+                            onmouseover="this.style.transform='translateY(-3px) scale(1.02)'; this.style.boxShadow='6px 6px 20px rgba(139,92,246,0.4), -3px -3px 12px rgba(236,72,153,0.3), inset 0 0 0 rgba(255,255,255,0.1)';"
+                            onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='4px 4px 12px rgba(139,92,246,0.3), -2px -2px 8px rgba(236,72,153,0.2)';">
+                        <i class="bi bi-check-circle"></i> Xác nhận trả sách
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Fine calculation functions for slip {{ slip.slip_id }}
+function updateReturnStatus{{ slip.slip_id }}(detailId, bookPrice, overdueDays) {
+    const statusSelect = document.querySelector(`#returnModal{{ slip.slip_id }} select[name="status_${detailId}"]`);
+    const conditionDiv = document.getElementById(`conditionDiv{{ slip.slip_id }}_${detailId}`);
+    const finePreview = document.getElementById(`finePreview{{ slip.slip_id }}_${detailId}`);
+    const fineAmount = document.getElementById(`fineAmount{{ slip.slip_id }}_${detailId}`);
+    const fineBreakdown = document.getElementById(`fineBreakdown{{ slip.slip_id }}_${detailId}`);
+    
+    const status = statusSelect.value;
+    let totalFine = 0;
+    let breakdown = '';
+    
+    if (status === 'returned') {
+        conditionDiv.style.display = 'block';
+        
+        if (overdueDays > 0) {
+            const overdueFine = Math.min(overdueDays * 5000, 500000);
+            totalFine = overdueFine;
+            breakdown = `<div>📅 Quá hạn ${overdueDays} ngày: ${overdueFine.toLocaleString()}đ</div>`;
+        }
+        
+        const conditionSelect = document.querySelector(`#returnModal{{ slip.slip_id }} select[name="condition_${detailId}"]`);
+        if (conditionSelect && conditionSelect.value === 'damaged') {
+            const damageFine = Math.floor(bookPrice * 0.3);
+            totalFine += damageFine;
+            breakdown += `<div>🔧 Hư hỏng (30% giá): ${damageFine.toLocaleString()}đ</div>`;
+        }
+        
+        finePreview.style.display = totalFine > 0 ? 'block' : 'none';
+        
+    } else if (status === 'lost') {
+        conditionDiv.style.display = 'none';
+        finePreview.style.display = 'block';
+        
+        const processingFee = 50000;
+        const overdueFine = overdueDays > 0 ? Math.min(overdueDays * 5000, 500000) : 0;
+        
+        totalFine = bookPrice + processingFee + overdueFine;
+        
+        breakdown = `<div>📚 Giá sách: ${bookPrice.toLocaleString()}đ</div><div>📋 Phí xử lý: ${processingFee.toLocaleString()}đ</div>`;
+        if (overdueDays > 0) {
+            breakdown += `<div>📅 Quá hạn ${overdueDays} ngày: ${overdueFine.toLocaleString()}đ</div>`;
+        }
+    } else {
+        conditionDiv.style.display = 'none';
+        finePreview.style.display = 'none';
+    }
+    
+    fineAmount.textContent = totalFine.toLocaleString() + 'đ';
+    fineBreakdown.innerHTML = breakdown;
+    
+    updateTotalFine{{ slip.slip_id }}();
+}
+
+function updateConditionFine{{ slip.slip_id }}(detailId, bookPrice, overdueDays) {
+    updateReturnStatus{{ slip.slip_id }}(detailId, bookPrice, overdueDays);
+}
+
+function updateTotalFine{{ slip.slip_id }}() {
+    let total = 0;
+    document.querySelectorAll('#returnModal{{ slip.slip_id }} [id^="fineAmount{{ slip.slip_id }}_"]').forEach(elem => {
+        const amount = parseInt(elem.textContent.replace(/[^\d]/g, ''));
+        if (!isNaN(amount)) {
+            total += amount;
+        }
+    });
+    document.getElementById('totalFine{{ slip.slip_id }}').textContent = total.toLocaleString() + 'đ';
+}
+
+// Star rating functions
+let userRatings{{ slip.slip_id }} = {};
+
+function highlightStars(slipId, detailId, rating) {
+    const stars = document.querySelectorAll(`#returnModal${slipId} .rating-star[data-detail-id="${detailId}"]`);
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.style.color = '#F59E0B';
+            star.style.transform = 'scale(1.1)';
+        } else {
+            star.style.color = '#D1D5DB';
+            star.style.transform = 'scale(1)';
+        }
+    });
+}
+
+function resetStars(slipId, detailId) {
+    const currentRating = userRatings{{ slip.slip_id }}[detailId] || 0;
+    const stars = document.querySelectorAll(`#returnModal${slipId} .rating-star[data-detail-id="${detailId}"]`);
+    stars.forEach((star, index) => {
+        if (index < currentRating) {
+            star.style.color = '#F59E0B';
+            star.style.transform = 'scale(1)';
+        } else {
+            star.style.color = '#D1D5DB';
+            star.style.transform = 'scale(1)';
+        }
+    });
+}
+
+function setRating(slipId, detailId, rating) {
+    userRatings{{ slip.slip_id }}[detailId] = rating;
+    document.getElementById(`ratingValue${slipId}_${detailId}`).value = rating;
+    
+    const ratingTexts = ['', 'Rất tệ', 'Tệ', 'Bình thường', 'Tốt', 'Xuất sắc'];
+    const ratingColors = ['', '#EF4444', '#F59E0B', '#FBBF24', '#10B981', '#059669'];
+    
+    const ratingTextElem = document.getElementById(`ratingText${slipId}_${detailId}`);
+    ratingTextElem.textContent = ratingTexts[rating];
+    ratingTextElem.style.color = ratingColors[rating];
+    ratingTextElem.style.fontWeight = '600';
+    
+    resetStars(slipId, detailId);
+}
+</script>
+{% endfor %}
+
+{% endblock %}

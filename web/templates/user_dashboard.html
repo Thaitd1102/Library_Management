@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Trang chủ - Hệ thống thư viện{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-lg" style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); border-left: 5px solid #4f46e5;">
+                <div class="card-body py-4">
+                    <h2 class="text-dark"><i class="bi bi-person-circle"></i> Xin chào, {{ current_user.full_name }}!</h2>
+                    <p class="mb-0">Số thẻ: {{ current_user.card_number }} | Trạng thái: 
+                        <span class="badge bg-success">{{ current_user.card_status.value }}</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Đang mượn</h6>
+                        <h2 class="mb-0">{{ stats.borrowing }}</h2>
+                        <small>Cuốn sách</small>
+                    </div>
+                    <i class="bi bi-book-half"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Quá hạn</h6>
+                        <h2 class="mb-0">{{ stats.overdue }}</h2>
+                        <small>Cần trả gấp</small>
+                    </div>
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Tổng lượt mượn</h6>
+                        <h2 class="mb-0">{{ stats.total_borrowed }}</h2>
+                        <small>Tất cả thời gian</small>
+                    </div>
+                    <i class="bi bi-graph-up"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-lightning"></i> Thao tác nhanh</h5>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{{ url_for('user_books') }}" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Tìm sách mượn
+                        </a>
+                        <a href="{{ url_for('user_my_borrows') }}" class="btn btn-info text-white">
+                            <i class="bi bi-card-list"></i> Phiếu mượn của tôi
+                        </a>
+                        <a href="{{ url_for('user_my_fines') }}" class="btn btn-warning text-white">
+                            <i class="bi bi-cash"></i> Phiếu phạt
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Borrows -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-book"></i> Sách đang mượn</h5>
+                </div>
+                <div class="card-body">
+                    {% if current_borrows %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Tên sách</th>
+                                        <th>Mã sách</th>
+                                        <th>Ngày mượn</th>
+                                        <th>Hạn trả</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for detail in current_borrows %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ detail.book_copy.book.title }}</strong><br>
+                                            <small class="text-muted">ISBN: {{ detail.book_copy.book.isbn }}</small>
+                                        </td>
+                                        <td>{{ detail.book_copy.barcode }}</td>
+                                        <td>{{ detail.borrow_slip.borrow_date.strftime('%d/%m/%Y') }}</td>
+                                        <td>
+                                            {{ detail.borrow_slip.due_date.strftime('%d/%m/%Y') }}
+                                            {% if detail.borrow_slip.due_date < today and not detail.actual_return_date %}
+                                                <br><span class="badge bg-danger">Quá hạn</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if detail.actual_return_date %}
+                                                <span class="badge bg-success">Đã trả</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Đang mượn</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('user_borrow_detail', slip_id=detail.borrow_slip.slip_id) }}" 
+                                               class="btn btn-sm btn-info">
+                                                <i class="bi bi-eye"></i> Chi tiết
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted"></i>
+                            <p class="text-muted mt-3">Bạn chưa mượn sách nào</p>
+                            <a href="{{ url_for('user_books') }}" class="btn btn-primary">
+                                <i class="bi bi-search"></i> Tìm sách để mượn
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fines -->
+    {% if fines %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-circle"></i> Phiếu phạt chưa thanh toán</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Mã phiếu</th>
+                                    <th>Lý do</th>
+                                    <th>Số tiền</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fine in fines %}
+                                <tr>
+                                    <td>{{ fine.fine_id }}</td>
+                                    <td>{{ fine.reason }}</td>
+                                    <td><strong class="text-danger">{{ "{:,.0f}".format(fine.amount) }} VNĐ</strong></td>
+                                    <td>{{ fine.created_at.strftime('%d/%m/%Y') }}</td>
+                                    <td>
+                                        {% if fine.status.value == 'unpaid' %}
+                                            <span class="badge bg-danger">Chưa thanh toán</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Đã thanh toán</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

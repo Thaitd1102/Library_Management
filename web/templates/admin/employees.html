@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý nhân viên - Admin{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh;">
+    <!-- Header Section -->
+    <div style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%); padding: 2rem; border-radius: 1rem; color: white; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <h1 style="font-size: 2rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 1rem;">
+            <i class="bi bi-people-fill" style="font-size: 2.5rem;"></i> Danh sách nhân viên
+        </h1>
+        <button type="button" data-bs-toggle="modal" data-bs-target="#createEmployeeModal"
+           style="padding: 0.75rem 1.5rem; background: linear-gradient(145deg, #ffffff, #f0f0f0); color: #8B5CF6; border: none; border-radius: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 5px 5px 15px rgba(139, 92, 246, 0.3), -5px -5px 15px rgba(255, 255, 255, 0.8), inset 0 0 0 rgba(139, 92, 246, 0); display: inline-flex; align-items: center; gap: 0.5rem;"
+           onmouseover="this.style.transform='translateY(-3px) scale(1.02)'; this.style.boxShadow='7px 7px 20px rgba(139, 92, 246, 0.4), -7px -7px 20px rgba(255, 255, 255, 0.9), inset 2px 2px 5px rgba(139, 92, 246, 0.1)';"
+           onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='5px 5px 15px rgba(139, 92, 246, 0.3), -5px -5px 15px rgba(255, 255, 255, 0.8), inset 0 0 0 rgba(139, 92, 246, 0)';">
+            <i class="bi bi-plus-circle"></i> Thêm nhân viên mới
+        </button>
+    </div>
+
+    {% if employees %}
+        <!-- Stats Overview -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <div style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 10px 15px -3px rgba(139,92,246,0.4);">
+                <div style="color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-bottom: 0.5rem;">Tổng nhân viên</div>
+                <div style="font-size: 2.5rem; font-weight: 700; color: white; line-height: 1;">{{ employees|length }}</div>
+            </div>
+            <div style="background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 10px 15px -3px rgba(239,68,68,0.4);">
+                <div style="color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-bottom: 0.5rem;">Admin</div>
+                <div style="font-size: 2.5rem; font-weight: 700; color: white; line-height: 1;">{{ employees|selectattr('role.value', 'equalto', 'admin')|list|length }}</div>
+            </div>
+            <div style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 10px 15px -3px rgba(16,185,129,0.4);">
+                <div style="color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-bottom: 0.5rem;">Quản lý</div>
+                <div style="font-size: 2.5rem; font-weight: 700; color: white; line-height: 1;">{{ employees|selectattr('role.value', 'equalto', 'manager')|list|length }}</div>
+            </div>
+            <div style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 10px 15px -3px rgba(59,130,246,0.4);">
+                <div style="color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-bottom: 0.5rem;">Thủ thư</div>
+                <div style="font-size: 2.5rem; font-weight: 700; color: white; line-height: 1;">{{ employees|selectattr('role.value', 'equalto', 'librarian')|list|length }}</div>
+            </div>
+        </div>
+
+        <!-- Employee Cards Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+            {% for employee in employees %}
+            <div style="background: white; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: all 0.3s;"
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 25px -5px rgba(0,0,0,0.15)';"
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px -3px rgba(0,0,0,0.1)';">
+                
+                <!-- Header with Role Badge -->
+                <div style="{% if employee.role.value == 'admin' %}background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);{% elif employee.role.value == 'manager' %}background: linear-gradient(135deg, #10B981 0%, #059669 100%);{% elif employee.role.value == 'librarian' %}background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);{% else %}background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);{% endif %} padding: 1.5rem; position: relative;">
+                    <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; border: 4px solid rgba(255,255,255,0.3);">
+                        <i class="bi bi-person-fill" style="font-size: 2.5rem; color: white;"></i>
+                    </div>
+                    <div style="text-align: center;">
+                        <h3 style="color: white; font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">{{ employee.full_name }}</h3>
+                        <div style="display: inline-block; padding: 0.4rem 1rem; background: rgba(255,255,255,0.2); border-radius: 2rem; font-size: 0.875rem; font-weight: 600; color: white; border: 2px solid rgba(255,255,255,0.3);">
+                            {% if employee.role.value == 'admin' %}
+                                <i class="bi bi-shield-fill-check"></i> ADMIN
+                            {% elif employee.role.value == 'manager' %}
+                                <i class="bi bi-star-fill"></i> Quản lý
+                            {% elif employee.role.value == 'librarian' %}
+                                <i class="bi bi-book-fill"></i> Thủ thư
+                            {% else %}
+                                {{ employee.role.value }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Employee Details -->
+                <div style="padding: 1.5rem;">
+                    <!-- Employee Code -->
+                    <div style="background: #f3f4f6; border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; text-align: center;">
+                        <div style="color: #6b7280; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.25rem;">Mã nhân viên</div>
+                        <div style="color: #1f2937; font-size: 1.25rem; font-weight: 700; font-family: monospace;">{{ employee.employee_code }}</div>
+                    </div>
+                    
+                    <!-- Info Grid -->
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="bi bi-person" style="color: white; font-size: 0.875rem;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="color: #6b7280; font-size: 0.75rem;">Username</div>
+                                <div style="color: #1f2937; font-weight: 600; font-size: 0.95rem;">{{ employee.username }}</div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="bi bi-telephone" style="color: white; font-size: 0.875rem;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="color: #6b7280; font-size: 0.75rem;">Điện thoại</div>
+                                <div style="color: #1f2937; font-weight: 600; font-size: 0.95rem;">{{ employee.phone or 'Chưa cập nhật' }}</div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #10B981 0%, #059669 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="bi bi-envelope" style="color: white; font-size: 0.875rem;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="color: #6b7280; font-size: 0.75rem;">Email</div>
+                                <div style="color: #1f2937; font-weight: 600; font-size: 0.875rem; word-break: break-all;">{{ employee.email or 'Chưa cập nhật' }}</div>
+                            </div>
+                        </div>
+                        
+                        {% if employee.position %}
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="bi bi-briefcase" style="color: white; font-size: 0.875rem;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="color: #6b7280; font-size: 0.75rem;">Vị trí</div>
+                                <div style="color: #1f2937; font-weight: 600; font-size: 0.95rem;">{{ employee.position }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background: white; border-radius: 1.5rem; padding: 3rem; text-align: center; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);">
+            <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                <i class="bi bi-people" style="font-size: 2.5rem; color: white;"></i>
+            </div>
+            <h3 style="color: #1f2937; font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">Chưa có nhân viên</h3>
+            <p style="color: #6b7280; font-size: 0.95rem;">Hãy thêm nhân viên đầu tiên vào hệ thống</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Create Employee Modal -->
+<div class="modal fade" id="createEmployeeModal" tabindex="-1" aria-labelledby="createEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border: none; border-radius: 1rem; overflow: hidden;">
+            <!-- Modal Header -->
+            <div class="modal-header" style="background: linear-gradient(145deg, #8B5CF6, #EC4899, #F59E0B); border: none; padding: 1.5rem;">
+                <h5 class="modal-title" id="createEmployeeModalLabel" style="color: white; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-person-plus"></i> Thêm nhân viên mới
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="modal-body" style="padding: 1.5rem; background: #F9FAFB;">
+                <form method="POST" action="{{ url_for('admin_create_employee') }}" id="createEmployeeForm">
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">
+                            Họ và tên <span style="color: #DC2626;">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" required autofocus
+                               style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.625rem; font-size: 0.9rem;"
+                               onfocus="this.style.borderColor='#8B5CF6';" onblur="this.style.borderColor='#E5E7EB';">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">
+                            Số điện thoại <span style="color: #DC2626;">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="phone" name="phone" required
+                               style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.625rem; font-size: 0.9rem;"
+                               onfocus="this.style.borderColor='#8B5CF6';" onblur="this.style.borderColor='#E5E7EB';">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">
+                            Email
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.625rem; font-size: 0.9rem;"
+                               onfocus="this.style.borderColor='#8B5CF6';" onblur="this.style.borderColor='#E5E7EB';">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">
+                            Username <span style="color: #DC2626;">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="username" name="username" required
+                               style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.625rem; font-size: 0.9rem;"
+                               onfocus="this.style.borderColor='#10B981';" onblur="this.style.borderColor='#E5E7EB';">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">
+                            Mật khẩu <span style="color: #DC2626;">*</span>
+                        </label>
+                        <input type="password" class="form-control" id="password" name="password" required
+                               style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.625rem; font-size: 0.9rem;"
+                               onfocus="this.style.borderColor='#10B981';" onblur="this.style.borderColor='#E5E7EB';">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="role" class="form-label" style="font-weight: 600; color: #374151; font-size: 0.875rem;">
+                            Vai trò <span style="color: #DC2626;">*</span>
+                        </label>
+                        <select class="form-select" id="role" name="role" required
+                                style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.625rem; font-size: 0.9rem;"
+                                onfocus="this.style.borderColor='#10B981';" onblur="this.style.borderColor='#E5E7EB';">
+                            <option value="librarian">Thủ thư (Quản lý phiếu mượn/trả)</option>
+                            <option value="manager">Quản lý (Quản lý sách, thể loại, tác giả)</option>
+                            <option value="admin">Admin (Toàn quyền)</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="modal-footer" style="background: white; border: none; padding: 1rem 1.5rem;">
+                <button type="button" class="btn" data-bs-dismiss="modal"
+                        style="background: linear-gradient(145deg, #6B7280, #4B5563); color: white; padding: 0.625rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 500; transition: all 0.3s; box-shadow: 4px 4px 12px rgba(107,114,128,0.3), -2px -2px 8px rgba(75,85,99,0.2);"
+                        onmouseover="this.style.transform='translateY(-3px) scale(1.02)'; this.style.boxShadow='6px 6px 20px rgba(107,114,128,0.4), -3px -3px 12px rgba(75,85,99,0.3), inset 0 0 0 rgba(255,255,255,0.1)';"
+                        onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='4px 4px 12px rgba(107,114,128,0.3), -2px -2px 8px rgba(75,85,99,0.2)';">
+                    <i class="bi bi-x"></i> Hủy
+                </button>
+                <button type="submit" form="createEmployeeForm" class="btn"
+                        style="background: linear-gradient(145deg, #8B5CF6, #EC4899); color: white; padding: 0.625rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 500; transition: all 0.3s; box-shadow: 4px 4px 12px rgba(139,92,246,0.3), -2px -2px 8px rgba(236,72,153,0.2);"
+                        onmouseover="this.style.transform='translateY(-3px) scale(1.02)'; this.style.boxShadow='6px 6px 20px rgba(139,92,246,0.4), -3px -3px 12px rgba(236,72,153,0.3), inset 0 0 0 rgba(255,255,255,0.1)';"
+                        onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='4px 4px 12px rgba(139,92,246,0.3), -2px -2px 8px rgba(236,72,153,0.2)';">
+                    <i class="bi bi-check-circle"></i> Tạo nhân viên
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    div[style*="display: flex; justify-content: space-between"] {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+    }
+}
+</style>
+{% endblock %}

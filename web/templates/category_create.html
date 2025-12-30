@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Thêm thể loại mới - Hệ thống quản lý thư viện{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4"><i class="bi bi-plus-circle"></i> Thêm thể loại mới</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Mã thể loại <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="category_code" 
+                                   placeholder="VD: TT, KH, LS..." required maxlength="10">
+                            <small class="text-muted">Mã ngắn gọn, viết hoa, tối đa 10 ký tự</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Tên thể loại <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="category_name" 
+                                   placeholder="VD: Tiểu thuyết, Khoa học..." required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea class="form-control" name="description" rows="4" 
+                              placeholder="Mô tả chi tiết về thể loại này..."></textarea>
+                </div>
+
+                <hr>
+                
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Lưu thể loại
+                    </button>
+                    <a href="{{ url_for('categories') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

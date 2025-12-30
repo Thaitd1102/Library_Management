@@ -1,0 +1,453 @@
+{% extends "base.html" %}
+
+{% block title %}Thư viện - Trang chủ{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh;">
+    <!-- Card Inactive Warning -->
+    {% if current_user.card_status.value == 'inactive' %}
+    <div style="background: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%); color: #78350F; border-radius: 1.5rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 10px 15px -3px rgba(245,158,11,0.3);">
+        <div style="display: flex; align-items: start; gap: 1rem;">
+            <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.5rem; color: #78350F;"></i>
+            </div>
+            <div style="flex: 1;">
+                <h5 style="font-weight: 700; margin-bottom: 0.5rem; color: #78350F;">
+                    <i class="bi bi-exclamation-triangle"></i> Thẻ chưa được kích hoạt
+                </h5>
+                <p style="margin-bottom: 0.75rem; color: #92400E;">Thẻ của bạn đang ở trạng thái chờ kích hoạt. Bạn có thể xem sách nhưng <strong>không thể mượn sách</strong>.</p>
+                <p style="margin: 0; font-size: 0.875rem; color: #92400E;">
+                    <i class="bi bi-info-circle"></i> 
+                    Vui lòng đến thư viện với CMND/CCCD để kích hoạt thẻ. Sau khi kích hoạt, bạn có thể mượn sách ngay lập tức.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Welcome Banner -->
+    <div style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); border-radius: 1.5rem; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 10px 15px -3px rgba(139,92,246,0.4);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div style="flex: 1; min-width: 250px;">
+                <h2 style="font-size: 1.75rem; font-weight: 700; color: white; margin-bottom: 0.5rem;">
+                    <i class="bi bi-book-half"></i> Xin chào, {{ current_user.full_name }}!
+                </h2>
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <span style="color: rgba(255,255,255,0.9); font-size: 0.95rem;">
+                        Số thẻ: <strong>{{ current_user.card_number }}</strong>
+                    </span>
+                    {% if current_user.card_status.value == 'active' %}
+                        <span style="padding: 0.25rem 0.75rem; background: rgba(16,185,129,0.2); color: white; border-radius: 2rem; font-size: 0.875rem; font-weight: 600; border: 2px solid rgba(255,255,255,0.3);">
+                            <i class="bi bi-check-circle"></i> Đã kích hoạt
+                        </span>
+                    {% elif current_user.card_status.value == 'inactive' %}
+                        <span style="padding: 0.25rem 0.75rem; background: rgba(251,191,36,0.2); color: white; border-radius: 2rem; font-size: 0.875rem; font-weight: 600; border: 2px solid rgba(255,255,255,0.3);">
+                            <i class="bi bi-hourglass-split"></i> Chờ kích hoạt
+                        </span>
+                    {% else %}
+                        <span style="padding: 0.25rem 0.75rem; background: rgba(239,68,68,0.2); color: white; border-radius: 2rem; font-size: 0.875rem; font-weight: 600; border: 2px solid rgba(255,255,255,0.3);">
+                            <i class="bi bi-x-circle"></i> {{ current_user.card_status.value }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="display: flex; gap: 2rem;">
+                <div style="text-align: center;">
+                    <div style="color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-bottom: 0.25rem;">Đang mượn</div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: white; line-height: 1;">{{ stats.borrowing }}</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-bottom: 0.25rem;">Quá hạn</div>
+                    <div style="font-size: 2.5rem; font-weight: 700; {% if stats.overdue > 0 %}color: #FCD34D;{% else %}color: white;{% endif %} line-height: 1;">{{ stats.overdue }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unpaid Fines Warning -->
+    {% if fines_count > 0 %}
+    <div style="background: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%); border-radius: 1.5rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 10px 15px -3px rgba(245,158,11,0.3);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.5rem; color: #78350F;"></i>
+                </div>
+                <div>
+                    <strong style="color: #78350F; font-size: 1rem;">Cảnh báo:</strong>
+                    <span style="color: #92400E; font-size: 0.95rem;"> Bạn có {{ fines_count }} phiếu phạt chưa thanh toán. Vui lòng thanh toán để tiếp tục mượn sách.</span>
+                </div>
+            </div>
+            <a href="{{ url_for('user_my_fines') }}" 
+               style="padding: 0.75rem 1.5rem; background: white; color: #F59E0B; border-radius: 0.75rem; text-decoration: none; font-weight: 600; transition: all 0.3s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); display: inline-flex; align-items: center; gap: 0.5rem;"
+               onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 15px -3px rgba(0,0,0,0.15)';"
+               onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px -1px rgba(0,0,0,0.1)';">
+                <i class="bi bi-cash"></i> Xem phiếu phạt
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Search & Filter -->
+    <div style="background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+        <form method="GET" action="{{ url_for('user_home') }}">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+                <div>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem;">
+                        <i class="bi bi-search" style="color: #8B5CF6;"></i> Tìm kiếm
+                    </label>
+                    <input type="text" class="form-control" name="search" 
+                           value="{{ request.args.get('search', '') }}"
+                           placeholder="Tìm sách theo tên, tác giả, ISBN..."
+                           style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e5e7eb; border-radius: 0.75rem; font-size: 0.95rem; transition: all 0.3s;"
+                           onfocus="this.style.borderColor='#8B5CF6'; this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.1)';"
+                           onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none';">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem;">
+                        <i class="bi bi-tag" style="color: #EC4899;"></i> Thể loại
+                    </label>
+                    <select class="form-select" name="category"
+                            style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e5e7eb; border-radius: 0.75rem; font-size: 0.95rem; transition: all 0.3s;"
+                            onfocus="this.style.borderColor='#EC4899'; this.style.boxShadow='0 0 0 3px rgba(236,72,153,0.1)';"
+                            onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none';">
+                        <option value="">Tất cả thể loại</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.category_id }}" 
+                                    {% if request.args.get('category') == cat.category_id|string %}selected{% endif %}>
+                                {{ cat.category_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem;">
+                        <i class="bi bi-check-circle" style="color: #10B981;"></i> Trạng thái
+                    </label>
+                    <select class="form-select" name="status"
+                            style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e5e7eb; border-radius: 0.75rem; font-size: 0.95rem; transition: all 0.3s;"
+                            onfocus="this.style.borderColor='#10B981'; this.style.boxShadow='0 0 0 3px rgba(16,185,129,0.1)';"
+                            onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none';">
+                        <option value="">Tất cả</option>
+                        <option value="available" {% if request.args.get('status') == 'available' %}selected{% endif %}>
+                            Có sẵn
+                        </option>
+                    </select>
+                </div>
+                <div>
+                    <button type="submit" 
+                            style="padding: 0.75rem 2rem; background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); color: white; border: none; border-radius: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 6px -1px rgba(139,92,246,0.4); white-space: nowrap;"
+                            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 15px -3px rgba(139,92,246,0.4)';"
+                            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px -1px rgba(139,92,246,0.4)';">
+                        <i class="bi bi-search"></i> Tìm
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Books Grid -->
+    <div style="margin-bottom: 1.5rem;">
+        <h5 style="color: #1f2937; font-weight: 600; font-size: 1.25rem;">
+            <i class="bi bi-book-fill" style="color: #8B5CF6;"></i> Danh sách sách có sẵn
+            {% if request.args.get('search') %}
+                <span style="color: #6b7280; font-weight: 400; font-size: 0.95rem;">(Kết quả tìm kiếm: "{{ request.args.get('search') }}")</span>
+            {% endif %}
+        </h5>
+    </div>
+
+    {% if books %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            {% for book in books %}
+            <div style="background: white; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: all 0.3s;"
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 25px -5px rgba(0,0,0,0.15)';"
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px -3px rgba(0,0,0,0.1)';">
+                
+                <!-- Book Image -->
+                <div style="position: relative; height: 280px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); overflow: hidden;">
+                    {% if book.image %}
+                        <img src="{{ url_for('static', filename='uploads/books/' + book.image) }}" 
+                             alt="{{ book.title }}"
+                             style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-book" style="font-size: 4rem; color: rgba(255,255,255,0.3);"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Rating Badge (Top Right) -->
+                    {% set rating_info = book_ratings.get(book.book_id, {'avg_rating': 0, 'review_count': 0}) %}
+                    <div style="position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.95); padding: 0.4rem 0.75rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; backdrop-filter: blur(10px); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 0.3rem;">
+                        {% if rating_info['avg_rating'] > 0 %}
+                            <i class="bi bi-star-fill" style="color: #F59E0B;"></i>
+                            <span style="color: #F59E0B;">{{ rating_info['avg_rating'] }}</span>
+                            <span style="color: #6B7280; font-size: 0.65rem;">({{ rating_info['review_count'] }})</span>
+                        {% else %}
+                            <i class="bi bi-star" style="color: #D1D5DB;"></i>
+                            <span style="color: #9CA3AF; font-size: 0.7rem;">Chưa có</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Book Content -->
+                <div style="padding: 1.25rem;">
+                    <h6 style="color: #1f2937; font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 44px;">
+                        {{ book.title }}
+                    </h6>
+                    
+                    <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+                        <i class="bi bi-person-fill" style="color: #EC4899;"></i>
+                        <span style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">
+                            {% if book.authors %}
+                                {{ book.authors|map(attribute='full_name')|join(', ') }}
+                            {% else %}
+                                Chưa rõ tác giả
+                            {% endif %}
+                        </span>
+                    </p>
+
+                    <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem; flex-wrap: wrap; align-items: center;">
+                        <span style="padding: 0.2rem 0.6rem; background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); color: white; border-radius: 1rem; font-size: 0.7rem; font-weight: 600;">
+                            <i class="bi bi-tag-fill"></i> {{ book.category.category_name if book.category else 'N/A' }}
+                        </span>
+                        {% if book.publication_year %}
+                            <span style="padding: 0.2rem 0.6rem; background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); color: white; border-radius: 1rem; font-size: 0.7rem; font-weight: 600;">
+                                <i class="bi bi-calendar-event"></i> {{ book.publication_year }}
+                            </span>
+                        {% endif %}
+                        {% set available_count = book.book_copies|selectattr('status.value', 'equalto', 'available')|list|length %}
+                        {% set total_count = book.book_copies|length %}
+                        {% if available_count > 0 %}
+                            <span style="padding: 0.2rem 0.6rem; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; border-radius: 1rem; font-size: 0.7rem; font-weight: 600;">
+                                <i class="bi bi-check-circle-fill"></i> {{ available_count }}/{{ total_count }}
+                            </span>
+                        {% else %}
+                            <span style="padding: 0.2rem 0.6rem; background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: white; border-radius: 1rem; font-size: 0.7rem; font-weight: 600;">
+                                <i class="bi bi-x-circle-fill"></i> Hết
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if book.description %}
+                    <p style="color: #9ca3af; font-size: 0.875rem; margin-bottom: 1rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                        {{ book.description }}
+                    </p>
+                    {% endif %}
+                </div>
+                
+                <!-- Actions -->
+                <div style="padding: 0.75rem 1.25rem; border-top: 2px solid #f3f4f6; display: flex; flex-direction: column; gap: 0.5rem;">
+                    {% if current_user.card_status.value == 'inactive' %}
+                        <button disabled
+                                style="width: 100%; padding: 0.65rem; background: #FCD34D; color: #92400E; border: none; border-radius: 0.75rem; font-weight: 600; cursor: not-allowed; font-size: 0.875rem;">
+                            <i class="bi bi-lock-fill"></i> Cần kích hoạt thẻ
+                        </button>
+                    {% elif available_count > 0 %}
+                        <button type="button" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#borrowModal{{ book.book_id }}"
+                                style="width: 100%; padding: 0.65rem; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; border: none; border-radius: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 6px -1px rgba(16,185,129,0.4); font-size: 0.875rem;"
+                                onmouseover="this.style.transform='scale(1.02)'; this.style.boxShadow='0 10px 15px -3px rgba(16,185,129,0.4)';"
+                                onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 6px -1px rgba(16,185,129,0.4)';">
+                            <i class="bi bi-plus-circle-fill"></i> Mượn ngay
+                        </button>
+                    {% else %}
+                        <button disabled
+                                style="width: 100%; padding: 0.65rem; background: #e5e7eb; color: #9ca3af; border: none; border-radius: 0.75rem; font-weight: 600; cursor: not-allowed; font-size: 0.875rem;">
+                            <i class="bi bi-x-circle-fill"></i> Hết sách
+                        </button>
+                    {% endif %}
+                    <a href="{{ url_for('user_book_detail', book_id=book.book_id) }}" 
+                       style="width: 100%; padding: 0.65rem; background: white; color: #8B5CF6; border: 2px solid #8B5CF6; border-radius: 0.75rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.3s; text-align: center; font-size: 0.875rem;"
+                       onmouseover="this.style.background='#8B5CF6'; this.style.color='white';"
+                       onmouseout="this.style.background='white'; this.style.color='#8B5CF6';">
+                        <i class="bi bi-eye-fill"></i> Chi tiết
+                    </a>
+                </div>
+            </div>
+
+            <!-- Borrow Modal -->
+            <div class="modal fade" id="borrowModal{{ book.book_id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-book"></i> Mượn sách
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form method="POST" action="{{ url_for('user_borrow_book') }}">
+                            <div class="modal-body">
+                                <input type="hidden" name="book_id" value="{{ book.book_id }}">
+                                
+                                <h6 class="mb-3">{{ book.title }}</h6>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Chọn bản sao sách</label>
+                                    <select class="form-select" name="book_copy_id" required>
+                                        {% for copy in book.book_copies %}
+                                            {% if copy.status.value == 'available' %}
+                                                <option value="{{ copy.copy_id }}">
+                                                    {{ copy.barcode }} - {{ copy.location }} 
+                                                    ({{ copy.condition.value }})
+                                                </option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Thời hạn mượn</label>
+                                    <select class="form-select" name="borrow_days" id="borrowDays{{ book.book_id }}" onchange="updateDueDate({{ book.book_id }})" required>
+                                        <optgroup label="Mượn theo giờ (test)">
+                                            <option value="0.02">30 phút</option>
+                                            <option value="0.04">1 giờ</option>
+                                            <option value="0.08">2 giờ</option>
+                                            <option value="0.13">3 giờ</option>
+                                            <option value="0.25">6 giờ</option>
+                                            <option value="0.5">12 giờ</option>
+                                        </optgroup>
+                                        <optgroup label="Mượn theo ngày">
+                                            <option value="1">1 ngày (Mượn ngắn hạn)</option>
+                                            <option value="3">3 ngày</option>
+                                            <option value="7">7 ngày (1 tuần)</option>
+                                            <option value="14" selected>14 ngày (2 tuần)</option>
+                                            <option value="30">30 ngày (1 tháng)</option>
+                                            <option value="custom">Tùy chỉnh</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3" id="customDaysDiv{{ book.book_id }}" style="display: none;">
+                                    <label class="form-label">Nhập số ngày (1-90 ngày)</label>
+                                    <input type="number" class="form-control" name="custom_days" id="customDays{{ book.book_id }}" 
+                                           min="1" max="90" value="14" onchange="updateDueDate({{ book.book_id }})">
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i>
+                                    <strong>Ngày mượn:</strong> {{ today.strftime('%d/%m/%Y') }}<br>
+                                    <strong>Hạn trả:</strong> <span id="dueDate{{ book.book_id }}">{{ (today + timedelta(days=14)).strftime('%d/%m/%Y') }}</span><br>
+                                    <small class="text-muted">Phạt 5,000đ/ngày nếu quá hạn</small>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="bi bi-x"></i> Hủy
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Xác nhận mượn
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <div style="display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap;">
+            <!-- Previous -->
+            {% if page > 1 %}
+                <a href="?page={{ page - 1 }}{% if request.args.get('search') %}&search={{ request.args.get('search') }}{% endif %}{% if request.args.get('category') %}&category={{ request.args.get('category') }}{% endif %}{% if request.args.get('status') %}&status={{ request.args.get('status') }}{% endif %}" 
+                   style="padding: 0.5rem 1rem; background: white; color: #8B5CF6; border: 2px solid #8B5CF6; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                   onmouseover="this.style.background='#8B5CF6'; this.style.color='white';" 
+                   onmouseout="this.style.background='white'; this.style.color='#8B5CF6';">
+                    <i class="bi bi-chevron-left"></i> Trước
+                </a>
+            {% endif %}
+            
+            <!-- Page numbers -->
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                    <span style="padding: 0.5rem 1rem; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; border-radius: 0.5rem; font-weight: 700; box-shadow: 0 4px 6px rgba(139,92,246,0.3);">
+                        {{ p }}
+                    </span>
+                {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                    <a href="?page={{ p }}{% if request.args.get('search') %}&search={{ request.args.get('search') }}{% endif %}{% if request.args.get('category') %}&category={{ request.args.get('category') }}{% endif %}{% if request.args.get('status') %}&status={{ request.args.get('status') }}{% endif %}" 
+                       style="padding: 0.5rem 1rem; background: white; color: #6B7280; border: 2px solid #E5E7EB; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                       onmouseover="this.style.borderColor='#8B5CF6'; this.style.color='#8B5CF6';" 
+                       onmouseout="this.style.borderColor='#E5E7EB'; this.style.color='#6B7280';">
+                        {{ p }}
+                    </a>
+                {% elif p == page - 3 or p == page + 3 %}
+                    <span style="padding: 0.5rem 1rem; color: #9CA3AF;">...</span>
+                {% endif %}
+            {% endfor %}
+            
+            <!-- Next -->
+            {% if page < total_pages %}
+                <a href="?page={{ page + 1 }}{% if request.args.get('search') %}&search={{ request.args.get('search') }}{% endif %}{% if request.args.get('category') %}&category={{ request.args.get('category') }}{% endif %}{% if request.args.get('status') %}&status={{ request.args.get('status') }}{% endif %}" 
+                   style="padding: 0.5rem 1rem; background: white; color: #8B5CF6; border: 2px solid #8B5CF6; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                   onmouseover="this.style.background='#8B5CF6'; this.style.color='white';" 
+                   onmouseout="this.style.background='white'; this.style.color='#8B5CF6';">
+                    Tiếp <i class="bi bi-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <div style="background: white; border-radius: 1.5rem; padding: 3rem; text-align: center; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);">
+            <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                <i class="bi bi-inbox" style="font-size: 2.5rem; color: white;"></i>
+            </div>
+            <h3 style="color: #1f2937; font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">
+                {% if request.args.get('search') or request.args.get('category') %}
+                    Không tìm thấy sách
+                {% else %}
+                    Chưa có sách
+                {% endif %}
+            </h3>
+            <p style="color: #6b7280; font-size: 0.95rem;">
+                {% if request.args.get('search') or request.args.get('category') %}
+                    Không tìm thấy sách phù hợp với tiêu chí. Thử thay đổi bộ lọc.
+                {% else %}
+                    Chưa có sách nào trong thư viện
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    div[style*="grid-template-columns: 2fr 1fr 1fr auto"] {
+        grid-template-columns: 1fr !important;
+    }
+    div[style*="display: flex; justify-content: space-between"][style*="flex-wrap: wrap"] {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+    }
+}
+</style>
+
+<script>
+function updateDueDate(bookId) {
+    const selectElem = document.getElementById('borrowDays' + bookId);
+    const customDiv = document.getElementById('customDaysDiv' + bookId);
+    const customInput = document.getElementById('customDays' + bookId);
+    const dueDateSpan = document.getElementById('dueDate' + bookId);
+    
+    let days = 14;
+    
+    if (selectElem.value === 'custom') {
+        customDiv.style.display = 'block';
+        days = parseInt(customInput.value) || 14;
+    } else {
+        customDiv.style.display = 'none';
+        days = parseInt(selectElem.value);
+    }
+    
+    // Tính ngày trả
+    const today = new Date();
+    const dueDate = new Date(today.setDate(today.getDate() + days));
+    const day = String(dueDate.getDate()).padStart(2, '0');
+    const month = String(dueDate.getMonth() + 1).padStart(2, '0');
+    const year = dueDate.getFullYear();
+    
+    dueDateSpan.textContent = `${day}/${month}/${year}`;
+}
+</script>
+{% endblock %}

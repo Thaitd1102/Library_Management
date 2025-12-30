@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Phiếu mượn chờ duyệt - Hệ thống quản lý thư viện{% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem 0;">
+    <div class="container-fluid" style="max-width: 1400px;">
+        
+        <!-- Header -->
+        <div style="margin-bottom: 2rem;">
+            <h1 style="color: white; font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem;">
+                <i class="bi bi-hourglass-split"></i> Quản Lý Mượn/Trả Sách
+            </h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem; margin: 0;">
+                Duyệt và xử lý các phiếu mượn chờ xác nhận
+            </p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Đang mượn -->
+            <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;" 
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.15)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #10B981, #059669); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-book-half" style="font-size: 1.5rem; color: white;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Đang mượn</p>
+                        <p style="color: #1F2937; font-size: 2rem; font-weight: 700; margin: 0;">{{ borrowed_count }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trả hôm nay -->
+            <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;" 
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.15)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #3B82F6, #2563EB); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-check-circle" style="font-size: 1.5rem; color: white;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Trả hôm nay</p>
+                        <p style="color: #1F2937; font-size: 2rem; font-weight: 700; margin: 0;">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quá hạn -->
+            <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;" 
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.15)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #EF4444, #DC2626); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 1.5rem; color: white;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Quá hạn</p>
+                        <p style="color: #1F2937; font-size: 2rem; font-weight: 700; margin: 0;">{{ overdue_count }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chờ duyệt -->
+            <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;" 
+                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.15)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #F59E0B, #D97706); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-hourglass-split" style="font-size: 1.5rem; color: white;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="color: #6B7280; font-size: 0.875rem; margin: 0;">Chờ duyệt</p>
+                        <p style="color: #1F2937; font-size: 2rem; font-weight: 700; margin: 0;">{{ pending_count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div style="background: white; border-radius: 1rem; padding: 0.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{{ url_for('borrow_slips') }}" 
+                   style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 500; text-decoration: none; transition: all 0.2s ease; color: #6B7280;"
+                   onmouseover="this.style.background='#F3F4F6';" onmouseout="this.style.background='transparent';">
+                    <i class="bi bi-list-ul"></i> Tất cả
+                </a>
+                <a href="{{ url_for('borrow_pending') }}" 
+                   style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 500; text-decoration: none; transition: all 0.2s ease; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white;">
+                    <i class="bi bi-hourglass-split"></i> Chờ duyệt
+                </a>
+                <a href="{{ url_for('borrow_borrowed') }}" 
+                   style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 500; text-decoration: none; transition: all 0.2s ease; color: #6B7280;"
+                   onmouseover="this.style.background='#F3F4F6';" onmouseout="this.style.background='transparent';">
+                    <i class="bi bi-book-half"></i> Đang mượn
+                </a>
+            </div>
+        </div>
+
+        <!-- Pending List -->
+        <div style="background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid #F3F4F6;">
+                <div style="width: 2.5rem; height: 2.5rem; background: linear-gradient(135deg, #F59E0B, #D97706); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-hourglass-split" style="color: white; font-size: 1.25rem;"></i>
+                </div>
+                <h5 style="color: #1F2937; font-size: 1.125rem; font-weight: 600; margin: 0;">Danh sách phiếu chờ duyệt</h5>
+            </div>
+
+            {% if pending_slips %}
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for slip in pending_slips %}
+                    <div style="background: linear-gradient(135deg, #FEFCE8, #FEF3C7); border-radius: 1rem; padding: 1.5rem; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: all 0.3s;"
+                         onmouseover="this.style.transform='translateX(4px)'; this.style.boxShadow='0 4px 16px rgba(0,0,0,0.1)';" 
+                         onmouseout="this.style.transform='translateX(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.06)';">
+                        
+                        <!-- Header Row -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                            <!-- Left: Mã phiếu + Độc giả -->
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div style="background: white; padding: 0.5rem 1rem; border-radius: 0.75rem; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+                                    <span style="color: #F59E0B; font-weight: 700; font-size: 1.125rem;">#{{ slip.slip_id }}</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 2.75rem; height: 2.75rem; background: linear-gradient(135deg, #8B5CF6, #EC4899); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1rem; box-shadow: 0 4px 6px rgba(139,92,246,0.3);">
+                                        {{ slip.user.full_name[0] }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; color: #1F2937; font-size: 1rem;">{{ slip.user.full_name }}</div>
+                                        <div style="font-size: 0.8rem; color: #6B7280; display: flex; align-items: center; gap: 0.375rem;">
+                                            <i class="bi bi-credit-card-2-front"></i> {{ slip.user.card_number }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Right: Action Buttons -->
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <a href="{{ url_for('borrow_slip_detail', slip_id=slip.slip_id) }}" 
+                                   style="display: inline-flex; align-items: center; gap: 0.375rem; background: white; color: #3B82F6; padding: 0.625rem 1rem; border: 2px solid #3B82F6; border-radius: 0.75rem; text-decoration: none; font-size: 0.875rem; font-weight: 600; transition: all 0.2s; box-shadow: 0 2px 4px rgba(59,130,246,0.1);"
+                                   onmouseover="this.style.background='#3B82F6'; this.style.color='white'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(59,130,246,0.3)';" 
+                                   onmouseout="this.style.background='white'; this.style.color='#3B82F6'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(59,130,246,0.1)';">
+                                    <i class="bi bi-eye-fill"></i> Chi tiết
+                                </a>
+                                <form method="POST" action="{{ url_for('approve_borrow', slip_id=slip.slip_id) }}" style="display: inline;">
+                                    <button type="submit" 
+                                            style="display: inline-flex; align-items: center; gap: 0.375rem; background: linear-gradient(145deg, #10B981, #059669); color: white; border: none; padding: 0.625rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 4px 4px 12px rgba(16,185,129,0.3), -2px -2px 8px rgba(5,150,105,0.2);"
+                                            onmouseover="this.style.transform='translateY(-3px) scale(1.02)'; this.style.boxShadow='6px 6px 20px rgba(16,185,129,0.4), -3px -3px 12px rgba(5,150,105,0.3)';" 
+                                            onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='4px 4px 12px rgba(16,185,129,0.3), -2px -2px 8px rgba(5,150,105,0.2)';">
+                                        <i class="bi bi-check-circle-fill"></i> Duyệt
+                                    </button>
+                                </form>
+                                <button data-bs-toggle="modal" data-bs-target="#rejectModal{{ slip.slip_id }}"
+                                        style="display: inline-flex; align-items: center; gap: 0.375rem; background: linear-gradient(145deg, #EF4444, #DC2626); color: white; border: none; padding: 0.625rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 4px 4px 12px rgba(239,68,68,0.3), -2px -2px 8px rgba(220,38,38,0.2);"
+                                        onmouseover="this.style.transform='translateY(-3px) scale(1.02)'; this.style.boxShadow='6px 6px 20px rgba(239,68,68,0.4), -3px -3px 12px rgba(220,38,38,0.3)';" 
+                                        onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='4px 4px 12px rgba(239,68,68,0.3), -2px -2px 8px rgba(220,38,38,0.2)';">
+                                    <i class="bi bi-x-circle-fill"></i> Từ chối
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Content Grid -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1rem;">
+                            <!-- Sách -->
+                            <div style="background: white; border-radius: 0.75rem; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; color: #8B5CF6; font-weight: 600; font-size: 0.875rem;">
+                                    <i class="bi bi-book-fill"></i> Danh sách sách
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                    {% for detail in slip.borrow_details %}
+                                    <div style="display: flex; align-items: start; gap: 0.5rem; padding: 0.5rem; background: #F9FAFB; border-radius: 0.5rem;">
+                                        <i class="bi bi-book" style="color: #8B5CF6; margin-top: 0.125rem;"></i>
+                                        <div style="flex: 1;">
+                                            <div style="color: #1F2937; font-size: 0.875rem; font-weight: 500; line-height: 1.4;">{{ detail.book_copy.book.title }}</div>
+                                            <div style="color: #9CA3AF; font-size: 0.75rem; margin-top: 0.25rem;">
+                                                <i class="bi bi-upc-scan"></i> {{ detail.book_copy.barcode }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <!-- Ngày mượn -->
+                            <div style="background: white; border-radius: 0.75rem; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; color: #3B82F6; font-weight: 600; font-size: 0.875rem;">
+                                    <i class="bi bi-calendar-event-fill"></i> Ngày mượn
+                                </div>
+                                <div style="color: #1F2937; font-size: 1.25rem; font-weight: 700;">
+                                    {{ slip.borrow_date.strftime('%d/%m/%Y') }}
+                                </div>
+                                <div style="color: #6B7280; font-size: 0.75rem; margin-top: 0.25rem;">
+                                    {{ slip.borrow_date.strftime('%A') }}
+                                </div>
+                            </div>
+                            
+                            <!-- Hạn trả -->
+                            <div style="background: white; border-radius: 0.75rem; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; color: #EC4899; font-weight: 600; font-size: 0.875rem;">
+                                    <i class="bi bi-calendar-check-fill"></i> Hạn trả
+                                </div>
+                                <div style="color: #1F2937; font-size: 1.25rem; font-weight: 700;">
+                                    {{ slip.due_date.strftime('%d/%m/%Y') }}
+                                </div>
+                                <div style="color: #6B7280; font-size: 0.75rem; margin-top: 0.25rem;">
+                                    {{ slip.due_date.strftime('%A') }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Status Badge -->
+                        <div style="display: inline-flex; align-items: center; gap: 0.375rem; background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #92400E; padding: 0.375rem 0.875rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; box-shadow: 0 2px 4px rgba(245,158,11,0.2);">
+                            <i class="bi bi-hourglass-split"></i> Chờ duyệt
+                        </div>
+                    </div>
+                    {% endfor %}
+
+            {% else %}
+                <div style="text-align: center; padding: 3rem 1rem;">
+                    <div style="width: 5rem; height: 5rem; background: linear-gradient(135deg, #D1FAE5, #A7F3D0); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                        <i class="bi bi-check-circle" style="font-size: 2.5rem; color: #10B981;"></i>
+                    </div>
+                    <h3 style="color: #374151; font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">
+                        Không có phiếu chờ duyệt
+                    </h3>
+                    <p style="color: #6B7280; margin: 0;">
+                        Tất cả phiếu mượn đã được xử lý
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Reject Modals -->
+{% for slip in pending_slips %}
+<div class="modal fade" id="rejectModal{{ slip.slip_id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 1rem; overflow: hidden; border: none;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #EF4444, #DC2626); color: white; border: none;">
+                <h5 class="modal-title" style="font-weight: 600;">
+                    <i class="bi bi-x-circle"></i> Từ chối phiếu mượn
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('reject_borrow', slip_id=slip.slip_id) }}">
+                <div class="modal-body" style="padding: 1.5rem;">
+                    <p style="color: #374151; margin-bottom: 1rem;">Bạn có chắc muốn từ chối phiếu mượn <strong>#{{ slip.slip_id }}</strong>?</p>
+                    <div class="mb-3">
+                        <label class="form-label" style="color: #374151; font-weight: 500;">Lý do từ chối</label>
+                        <textarea class="form-control" name="reason" rows="3" required 
+                                  placeholder="Nhập lý do từ chối..."
+                                  style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem; resize: vertical;"
+                                  onfocus="this.style.borderColor='#EF4444'; this.style.boxShadow='0 0 0 3px rgba(239,68,68,0.1)';"
+                                  onblur="this.style.borderColor='#E5E7EB'; this.style.boxShadow='none';"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border: none; padding: 1rem 1.5rem;">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 0.5rem; padding: 0.5rem 1.25rem;">Hủy</button>
+                    <button type="submit" style="background: linear-gradient(135deg, #EF4444, #DC2626); color: white; border: none; padding: 0.5rem 1.25rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; transition: all 0.2s;"
+                            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(239,68,68,0.3)';"
+                            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                        <i class="bi bi-x-circle"></i> Xác nhận từ chối
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

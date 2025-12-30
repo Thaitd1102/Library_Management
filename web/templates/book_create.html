@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Thêm sách mới - Hệ thống quản lý thư viện{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4"><i class="bi bi-plus-circle"></i> Thêm sách mới</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row">
+                    <!-- Cột trái -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">ISBN</label>
+                            <input type="text" class="form-control" name="isbn" placeholder="Mã ISBN">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tên sách <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="title" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ảnh bìa sách</label>
+                            <input type="file" class="form-control" name="image" accept="image/*">
+                            <small class="text-muted">Định dạng: JPG, PNG, GIF. Tối đa 5MB</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Thể loại</label>
+                            <select class="form-select" name="category_id">
+                                <option value="">-- Chọn thể loại --</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.category_id }}">{{ cat.category_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nhà xuất bản</label>
+                            <input type="text" class="form-control" name="publisher_name" 
+                                   placeholder="Nhập tên nhà xuất bản..." list="publisher-list">
+                            <datalist id="publisher-list">
+                                {% for pub in publishers %}
+                                    <option value="{{ pub.publisher_name }}">
+                                {% endfor %}
+                            </datalist>
+                            <small class="text-muted">Nhập tên NXB, nếu chưa có sẽ tự động tạo mới</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tác giả</label>
+                            <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                                {% if authors %}
+                                    {% for author in authors %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="author_ids" 
+                                               value="{{ author.author_id }}" id="author{{ author.author_id }}">
+                                        <label class="form-check-label" for="author{{ author.author_id }}">
+                                            {{ author.full_name }}
+                                            <small class="text-muted">({{ author.nationality or 'N/A' }})</small>
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <small class="text-muted">Chưa có tác giả. <a href="{{ url_for('author_create') }}">Thêm tác giả</a></small>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">Có thể chọn nhiều tác giả</small>
+                        </div>
+                    </div>
+
+                    <!-- Cột phải -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Năm xuất bản</label>
+                            <input type="number" class="form-control" name="publication_year" min="1000" max="2100">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ngôn ngữ</label>
+                            <input type="text" class="form-control" name="language" placeholder="Tiếng Việt, English...">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Số trang</label>
+                            <input type="number" class="form-control" name="pages" min="1">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Giá sách (VNĐ)</label>
+                            <input type="number" class="form-control" name="price" min="0" step="1000" placeholder="VD: 150000">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Số lượng bản sao <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="quantity" min="1" value="1" required>
+                            <small class="text-muted">Số bản sao sách sẽ được tạo tự động</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả</label>
+                            <textarea class="form-control" name="description" rows="4" placeholder="Mô tả nội dung sách..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+                
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Lưu sách
+                    </button>
+                    <a href="{{ url_for('books') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Phiếu mượn của tôi - Hệ thống thư viện{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4"><i class="bi bi-card-list"></i> Phiếu mượn của tôi</h1>
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-pills mb-4" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link {% if not request.args.get('filter') or request.args.get('filter') == 'all' %}active{% endif %}" 
+               href="{{ url_for('user_my_borrows') }}">
+                <i class="bi bi-list"></i> Tất cả
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.args.get('filter') == 'borrowing' %}active{% endif %}" 
+               href="{{ url_for('user_my_borrows', filter='borrowing') }}">
+                <i class="bi bi-book"></i> Đang mượn
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.args.get('filter') == 'returned' %}active{% endif %}" 
+               href="{{ url_for('user_my_borrows', filter='returned') }}">
+                <i class="bi bi-check-circle"></i> Đã trả
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.args.get('filter') == 'overdue' %}active{% endif %}" 
+               href="{{ url_for('user_my_borrows', filter='overdue') }}">
+                <i class="bi bi-exclamation-triangle"></i> Quá hạn
+            </a>
+        </li>
+    </ul>
+
+    <!-- Borrow Slips List -->
+    {% if borrow_slips %}
+        <div class="row">
+            {% for slip in borrow_slips %}
+            <div class="col-12 mb-3">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">
+                                <i class="bi bi-receipt"></i> Phiếu #{{ slip.slip_id }}
+                            </h5>
+                            <small class="text-muted">
+                                Ngày mượn: {{ slip.borrow_date.strftime('%d/%m/%Y') }}
+                            </small>
+                        </div>
+                        <div>
+                            {% if slip.status.value == 'pending' %}
+                                <span class="badge bg-info">Chờ duyệt</span>
+                            {% elif slip.status.value == 'borrowed' %}
+                                {% if slip.due_date < today %}
+                                    <span class="badge bg-danger">Quá hạn</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Đang mượn</span>
+                                {% endif %}
+                            {% elif slip.status.value == 'returned' %}
+                                <span class="badge bg-success">Đã trả</span>
+                            {% elif slip.status.value == 'cancelled' %}
+                                <span class="badge bg-danger">Đã hủy</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ slip.status.value }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <strong>Ngày mượn:</strong> {{ slip.borrow_date.strftime('%d/%m/%Y %H:%M') }}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Hạn trả:</strong> {{ slip.due_date.strftime('%d/%m/%Y %H:%M') }}
+                                {% if slip.status.value == 'borrowed' and slip.due_date < today %}
+                                    <br><span class="text-danger">
+                                        <i class="bi bi-exclamation-circle"></i> 
+                                        Quá hạn {{ (today - slip.due_date).days }} ngày
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                {% if slip.return_date %}
+                                    <strong>Ngày trả:</strong> {{ slip.return_date.strftime('%d/%m/%Y %H:%M') }}
+                                {% else %}
+                                    <strong>Ngày trả:</strong> <span class="text-muted">Chưa trả</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>NV xử lý:</strong> {{ slip.employee.full_name }}
+                            </div>
+                        </div>
+
+                        <!-- Books in this slip -->
+                        <div id="bookTable{{ slip.slip_id }}" style="display: none;">
+                        <h6 class="mb-2">Sách trong phiếu:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Tên sách</th>
+                                        <th>Mã sách</th>
+                                        <th>Dự kiến trả</th>
+                                        <th>Ngày trả</th>
+                                        <th>Tình trạng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for detail in slip.borrow_details %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ detail.book_copy.book.title }}</strong><br>
+                                            <small class="text-muted">
+                                                ISBN: {{ detail.book_copy.book.isbn }}
+                                            </small>
+                                        </td>
+                                        <td>{{ detail.book_copy.barcode }}</td>
+                                        <td>{{ detail.borrow_slip.due_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                                        <td>
+                                            {% if detail.actual_return_date %}
+                                                {{ detail.actual_return_date.strftime('%d/%m/%Y %H:%M') }}
+                                                {% if detail.actual_return_date.date() > detail.borrow_slip.due_date %}
+                                                    <br><small class="text-danger">
+                                                        Trễ {{ (detail.actual_return_date.date() - detail.borrow_slip.due_date).days }} ngày
+                                                    </small>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">Chưa trả</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if detail.actual_return_date %}
+                                                <span class="badge bg-success">Đã trả</span>
+                                            {% elif detail.borrow_slip.due_date < today %}
+                                                <span class="badge bg-danger">Quá hạn</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Đang mượn</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Notes -->
+                        {% if slip.notes %}
+                        <div class="alert alert-info mt-2 mb-0">
+                            <i class="bi bi-info-circle"></i> <strong>Ghi chú:</strong> {{ slip.notes }}
+                        </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-sm btn-primary" type="button" 
+                                onclick="toggleDetail{{ slip.slip_id }}()">
+                            <i class="bi bi-eye" id="icon{{ slip.slip_id }}"></i> 
+                            <span id="text{{ slip.slip_id }}">Xem chi tiết</span>
+                        </button>
+                        {% if slip.status.value == 'borrowed' %}
+                            <button class="btn btn-sm btn-info" disabled>
+                                <i class="bi bi-arrow-counterclockwise"></i> Liên hệ nhân viên để gia hạn
+                            </button>
+                        {% endif %}
+                    </div>
+                    
+                    <script>
+                    function toggleDetail{{ slip.slip_id }}() {
+                        const bookTable = document.getElementById('bookTable{{ slip.slip_id }}');
+                        const icon = document.getElementById('icon{{ slip.slip_id }}');
+                        const text = document.getElementById('text{{ slip.slip_id }}');
+                        
+                        if (bookTable.style.display === 'none') {
+                            bookTable.style.display = 'block';
+                            icon.className = 'bi bi-eye-slash';
+                            text.textContent = 'Ẩn chi tiết';
+                        } else {
+                            bookTable.style.display = 'none';
+                            icon.className = 'bi bi-eye';
+                            text.textContent = 'Xem chi tiết';
+                        }
+                    }
+                    </script>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <div style="display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 2rem; flex-wrap: wrap;">
+            {% if page > 1 %}
+                <a href="?page={{ page - 1 }}{% if request.args.get('filter') %}&filter={{ request.args.get('filter') }}{% endif %}" 
+                   style="padding: 0.5rem 1rem; background: white; color: #8B5CF6; border: 2px solid #8B5CF6; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                   onmouseover="this.style.background='#8B5CF6'; this.style.color='white';" 
+                   onmouseout="this.style.background='white'; this.style.color='#8B5CF6';">
+                    <i class="bi bi-chevron-left"></i> Trước
+                </a>
+            {% endif %}
+            
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                    <span style="padding: 0.5rem 1rem; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; border-radius: 0.5rem; font-weight: 700; box-shadow: 0 4px 6px rgba(139,92,246,0.3);">{{ p }}</span>
+                {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                    <a href="?page={{ p }}{% if request.args.get('filter') %}&filter={{ request.args.get('filter') }}{% endif %}" 
+                       style="padding: 0.5rem 1rem; background: white; color: #6B7280; border: 2px solid #E5E7EB; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                       onmouseover="this.style.borderColor='#8B5CF6'; this.style.color='#8B5CF6';" 
+                       onmouseout="this.style.borderColor='#E5E7EB'; this.style.color='#6B7280';">{{ p }}</a>
+                {% elif p == page - 3 or p == page + 3 %}
+                    <span style="padding: 0.5rem 1rem; color: #9CA3AF;">...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page < total_pages %}
+                <a href="?page={{ page + 1 }}{% if request.args.get('filter') %}&filter={{ request.args.get('filter') }}{% endif %}" 
+                   style="padding: 0.5rem 1rem; background: white; color: #8B5CF6; border: 2px solid #8B5CF6; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                   onmouseover="this.style.background='#8B5CF6'; this.style.color='white';" 
+                   onmouseout="this.style.background='white'; this.style.color='#8B5CF6';">
+                    Tiếp <i class="bi bi-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox display-1 text-muted"></i>
+                <p class="text-muted mt-3">
+                    {% if request.args.get('filter') == 'borrowing' %}
+                        Bạn không có phiếu mượn nào đang hoạt động
+                    {% elif request.args.get('filter') == 'returned' %}
+                        Bạn chưa trả sách nào
+                    {% elif request.args.get('filter') == 'overdue' %}
+                        Bạn không có phiếu mượn quá hạn
+                    {% else %}
+                        Bạn chưa có phiếu mượn nào
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('user_books') }}" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Tìm sách để mượn
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

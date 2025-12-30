@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Danh sách thể loại - Hệ thống quản lý thư viện{% endblock %}
+
+{% block content %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
+        padding: 2rem;
+        border-radius: 1rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .page-header h1 i {
+        font-size: 2.5rem;
+    }
+    .btn-add {
+        background: linear-gradient(145deg, #ffffff, #f0f0f0);
+        color: #8B5CF6;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        box-shadow: 5px 5px 15px rgba(139, 92, 246, 0.3), 
+                    -5px -5px 15px rgba(255, 255, 255, 0.8),
+                    inset 0 0 0 rgba(139, 92, 246, 0);
+        position: relative;
+    }
+    .btn-add:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 7px 7px 20px rgba(139, 92, 246, 0.4), 
+                    -7px -7px 20px rgba(255, 255, 255, 0.9),
+                    inset 2px 2px 5px rgba(139, 92, 246, 0.1);
+        color: #8B5CF6;
+    }
+    .content-card {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 8px 8px 20px rgba(0, 0, 0, 0.1),
+                    -4px -4px 12px rgba(255, 255, 255, 0.7);
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+    .content-card:hover {
+        box-shadow: 10px 10px 25px rgba(0, 0, 0, 0.15),
+                    -5px -5px 15px rgba(255, 255, 255, 0.8);
+        transform: translateY(-2px);
+    }
+    .content-card-body {
+        padding: 1.5rem;
+    }
+    .table-modern {
+        margin: 0;
+    }
+    .table-modern thead th {
+        background: #F9FAFB;
+        color: #374151;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1rem;
+        border: none;
+    }
+    .table-modern tbody tr {
+        border-bottom: 1px solid #F3F4F6;
+        transition: all 0.2s;
+    }
+    .table-modern tbody tr:hover {
+        background: #F9FAFB;
+        transform: scale(1.01);
+    }
+    .table-modern tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border: none;
+    }
+    .code-badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #E0E7FF, #C7D2FE);
+        color: #4338CA;
+    }
+    .count-badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+        color: #1E40AF;
+    }
+    .btn-edit {
+        background: linear-gradient(145deg, #F59E0B, #D97706);
+        border: none;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: all 0.3s;
+        box-shadow: 4px 4px 12px rgba(217, 119, 6, 0.4), 
+                    -2px -2px 8px rgba(251, 191, 36, 0.3),
+                    inset 0 0 0 rgba(0, 0, 0, 0);
+    }
+    .btn-edit:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 6px 6px 16px rgba(217, 119, 6, 0.5), 
+                    -3px -3px 10px rgba(251, 191, 36, 0.4),
+                    inset 2px 2px 4px rgba(0, 0, 0, 0.2);
+        color: white;
+    }
+    .empty-state {
+        background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+        border: none;
+        border-radius: 0.75rem;
+        padding: 3rem;
+        text-align: center;
+        color: #92400E;
+        font-weight: 500;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.7;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <i class="bi bi-tags-fill"></i>
+            Danh sách thể loại
+        </h1>
+        <button class="btn btn-add" data-bs-toggle="modal" data-bs-target="#createModal">
+            <i class="bi bi-plus-circle-fill"></i> Thêm thể loại mới
+        </button>
+    </div>
+
+    <!-- List -->
+    <div class="content-card">
+        <div class="content-card-body">
+            {% if categories %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Tên thể loại</th>
+                                <th>Mô tả</th>
+                                <th>Số sách</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in categories %}
+                            <tr>
+                                <td><span class="code-badge">{{ category.category_code }}</span></td>
+                                <td><strong style="color: #1F2937;">{{ category.category_name }}</strong></td>
+                                <td>{{ category.description or 'Chưa có mô tả' }}</td>
+                                <td><span class="count-badge">{{ category.book_count }}</span></td>
+                                <td>
+                                    <button class="btn btn-edit" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#editModal{{ category.category_id }}">
+                                        <i class="bi bi-pencil-fill"></i> Sửa
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="padding: 1rem; background: #F9FAFB; border-radius: 0.5rem; margin-top: 1rem;">
+                    <span style="color: #6B7280;">Tổng số:</span> 
+                    <strong style="color: #1F2937;">{{ categories|length }}</strong> thể loại
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-tags-fill"></i>
+                    <div>Chưa có thể loại nào!</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border: none; border-radius: 1rem; overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%); color: white; border: none; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);">
+                <h5 class="modal-title" style="font-weight: 600;">
+                    <i class="bi bi-plus-circle-fill"></i> Thêm thể loại mới
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <form method="POST" action="{{ url_for('category_create') }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #374151;">
+                                    Mã thể loại <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" name="category_code" 
+                                       placeholder="VD: TT, KH, LS..." required maxlength="10"
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem;">
+                                <small class="text-muted">Mã ngắn gọn, viết hoa, tối đa 10 ký tự</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #374151;">
+                                    Tên thể loại <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" name="category_name" 
+                                       placeholder="VD: Tiểu thuyết, Khoa học..." required
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 600; color: #374151;">
+                            Mô tả
+                        </label>
+                        <textarea class="form-control" name="description" rows="4"
+                                  placeholder="Mô tả chi tiết về thể loại này..."
+                                  style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem;"></textarea>
+                    </div>
+
+                    <div style="border-top: 1px solid #F3F4F6; padding-top: 1rem; margin-top: 1rem; display: flex; gap: 0.75rem;">
+                        <button type="submit" class="btn" 
+                                style="background: linear-gradient(145deg, #10B981, #059669); color: white; border: none; border-radius: 0.5rem; padding: 0.75rem 1.5rem; font-weight: 600; box-shadow: 4px 4px 12px rgba(5, 150, 105, 0.4), -2px -2px 8px rgba(16, 185, 129, 0.3); transition: all 0.3s;">
+                            <i class="bi bi-check-circle-fill"></i> Lưu thể loại
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                                style="border-radius: 0.5rem; padding: 0.75rem 1.5rem; font-weight: 600;">
+                            Hủy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modals -->
+{% for category in categories %}
+<div class="modal fade" id="editModal{{ category.category_id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border: none; border-radius: 1rem; overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); color: white; border: none;">
+                <h5 class="modal-title" style="font-weight: 600;">
+                    <i class="bi bi-pencil-fill"></i> Sửa thể loại
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <form method="POST" action="{{ url_for('category_edit', category_id=category.category_id) }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #374151;">
+                                    Mã thể loại <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" name="category_code" 
+                                       value="{{ category.category_code }}" required maxlength="10"
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem;">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #374151;">
+                                    Tên thể loại <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" name="category_name" 
+                                       value="{{ category.category_name }}" required
+                                       style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 600; color: #374151;">
+                            Mô tả
+                        </label>
+                        <textarea class="form-control" name="description" rows="4"
+                                  style="border: 2px solid #E5E7EB; border-radius: 0.5rem; padding: 0.75rem;">{{ category.description or '' }}</textarea>
+                    </div>
+
+                    <div style="border-top: 1px solid #F3F4F6; padding-top: 1rem; margin-top: 1rem; display: flex; gap: 0.75rem; justify-content: space-between;">
+                        <div style="display: flex; gap: 0.75rem;">
+                            <button type="submit" class="btn" 
+                                    style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); color: white; border: none; border-radius: 0.5rem; padding: 0.75rem 1.5rem; font-weight: 600;">
+                                <i class="bi bi-check-circle-fill"></i> Cập nhật
+                            </button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                                    style="border-radius: 0.5rem; padding: 0.75rem 1.5rem; font-weight: 600;">
+                                Hủy
+                            </button>
+                        </div>
+                        <button type="button" class="btn" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#deleteModal{{ category.category_id }}"
+                                style="background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: white; border: none; border-radius: 0.5rem; padding: 0.75rem 1.5rem; font-weight: 600;">
+                            <i class="bi bi-trash-fill"></i> Xóa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal{{ category.category_id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border: none; border-radius: 1rem; overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: white; border: none;">
+                <h5 class="modal-title" style="font-weight: 600;">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Xác nhận xóa
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <p style="color: #374151; margin-bottom: 1rem;">
+                    Bạn có chắc muốn xóa thể loại "<strong>{{ category.category_name }}</strong>"?
+                </p>
+                <div style="background: linear-gradient(135deg, #FEE2E2, #FECACA); border-radius: 0.5rem; padding: 1rem; color: #991B1B; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.5rem;"></i>
+                    <div>Hành động này không thể hoàn tác!</div>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid #F3F4F6; padding: 1rem 1.5rem;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" 
+                        style="border-radius: 0.5rem; padding: 0.75rem 1.5rem;">
+                    Hủy
+                </button>
+                <form method="POST" action="{{ url_for('category_delete', category_id=category.category_id) }}" style="display: inline;">
+                    <button type="submit" class="btn"
+                            style="background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: white; border: none; border-radius: 0.5rem; padding: 0.75rem 1.5rem; font-weight: 600;">
+                        <i class="bi bi-trash-fill"></i> Xóa
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

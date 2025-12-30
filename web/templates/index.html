@@ -1,0 +1,578 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hệ thống quản lý thư viện{% endblock %}
+
+{% block content %}
+<style>
+    /* Stat Cards với gradient backgrounds theo COLOR_SCHEME.md */
+    .stat-card-modern {
+        border-radius: 1.5rem;
+        padding: 2rem;
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 0;
+    }
+    
+    .stat-card-modern:hover {
+        transform: scale(1.02);
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+    }
+    
+    .stat-card-modern:hover::before {
+        opacity: 0.05;
+    }
+    
+    /* Purple to Pink gradient (Total Books) */
+    .stat-card-purple {
+        background: linear-gradient(135deg, #FAF5FF 0%, #FCE7F3 100%);
+    }
+    .stat-card-purple::before {
+        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+    }
+    
+    /* Blue to Cyan gradient (Members) */
+    .stat-card-blue {
+        background: linear-gradient(135deg, #EFF6FF 0%, #ECFEFF 100%);
+    }
+    .stat-card-blue::before {
+        background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
+    }
+    
+    /* Green to Emerald gradient (Borrowed) */
+    .stat-card-green {
+        background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    }
+    .stat-card-green::before {
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    }
+    
+    /* Orange to Yellow gradient (Available) */
+    .stat-card-orange {
+        background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    }
+    .stat-card-orange::before {
+        background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+    }
+    
+    .stat-card-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Icon với gradient background */
+    .stat-icon {
+        width: 4rem;
+        height: 4rem;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        color: white;
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+    }
+    
+    .stat-icon-purple {
+        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+    }
+    
+    .stat-icon-blue {
+        background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
+    }
+    
+    .stat-icon-green {
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    }
+    
+    .stat-icon-orange {
+        background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+    }
+    
+    /* Card: p-6 rounded-2xl shadow-lg hover:shadow-xl */
+    .chart-card {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .chart-card:hover {
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+    }
+    
+    /* Typography: Chart titles */
+    .chart-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: 0.25rem;
+    }
+    
+    .chart-subtitle {
+        font-size: 0.875rem;
+        color: #6B7280;
+        margin-bottom: 0;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .legend-color {
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 9999px;
+    }
+    
+    /* Typography Colors */
+    .stat-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1F2937;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stat-detail {
+        font-size: 0.875rem;
+        color: #6B7280;
+    }
+    
+    /* Color specific labels */
+    .label-purple { color: #8B5CF6; }
+    .label-blue { color: #3B82F6; }
+    .label-green { color: #10B981; }
+    .label-orange { color: #F59E0B; }
+    
+    /* Popular Books hover effects */
+    .chart-card > div > div[style*="padding: 1rem"]:hover {
+        transform: translateX(4px);
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+    
+    /* Quick Actions hover effects */
+    a.btn[style*="gradient"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
+    }
+</style>
+
+<!-- Main Container theo LAYOUT_GUIDE.md: p-8 bg-gray-50 min-h-screen -->
+<div class="container-fluid" style="padding: 2rem; background-color: #F9FAFB; min-height: 100vh;">
+    <!-- Header Section: mb-8 -->
+    <div style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%); padding: 2rem; border-radius: 1rem; color: white; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);">
+        <h1 class="d-flex align-items-center gap-2" style="color: white; font-weight: 700; font-size: 2rem; margin-bottom: 0;">
+            <i class="bi bi-speedometer2" style="font-size: 2.5rem;"></i> Dashboard Tổng Quan
+            {% if current_user.role is defined and current_user.role.value == 'admin' %}
+                <span class="badge bg-danger" style="font-size: 0.875rem; padding: 0.5rem 1rem; border-radius: 0.5rem;">ADMIN</span>
+            {% elif current_user.__class__.__name__ == 'Employee' %}
+                <span class="badge bg-primary" style="font-size: 0.875rem; padding: 0.5rem 1rem; border-radius: 0.5rem;">Nhân viên</span>
+            {% else %}
+                <span class="badge bg-info" style="font-size: 0.875rem; padding: 0.5rem 1rem; border-radius: 0.5rem;">Độc giả</span>
+            {% endif %}
+        </h1>
+        <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem; margin-bottom: 0; margin-top: 0.5rem;">Tổng quan và thống kê hệ thống quản lý thư viện</p>
+    </div>
+
+    <!-- Statistics Cards Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4" style="margin-bottom: 2rem;">
+        <!-- Total Books Card: Purple to Pink gradient -->
+        <div class="col">
+            <div class="stat-card-modern stat-card-purple">
+                <div class="stat-card-content d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <p class="stat-label label-purple">Tổng số sách</p>
+                        <h2 class="stat-value">{{ stats.total_books }}</h2>
+                        <small class="stat-detail">{{ stats.total_copies }} bản sao</small>
+                    </div>
+                    <div class="stat-icon stat-icon-purple">
+                        <i class="bi bi-book"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Card: Blue to Cyan gradient -->
+        <div class="col">
+            <div class="stat-card-modern stat-card-blue">
+                <div class="stat-card-content d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <p class="stat-label label-blue">Thành viên</p>
+                        <h2 class="stat-value">{{ stats.total_users }}</h2>
+                        <small class="stat-detail">Độc giả đăng ký</small>
+                    </div>
+                    <div class="stat-icon stat-icon-blue">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Borrowed Card: Green to Emerald gradient -->
+        <div class="col">
+            <div class="stat-card-modern stat-card-green">
+                <div class="stat-card-content d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <p class="stat-label label-green">Đang mượn</p>
+                        <h2 class="stat-value">{{ stats.borrowed_books }}</h2>
+                        <small class="stat-detail">{{ stats.active_slips }} phiếu mượn</small>
+                    </div>
+                    <div class="stat-icon stat-icon-green">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Card: Orange to Yellow gradient -->
+        <div class="col">
+            <div class="stat-card-modern stat-card-orange">
+                <div class="stat-card-content d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <p class="stat-label label-orange">Sẵn sàng</p>
+                        <h2 class="stat-value">{{ stats.available_books }}</h2>
+                        <small class="stat-detail">Có thể mượn ngay</small>
+                    </div>
+                    <div class="stat-icon stat-icon-orange">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section: grid-cols-1 lg:grid-cols-3 gap-6 mb-8 -->
+    <!-- Bar Chart (lg:col-span-2) + Pie Chart (lg:col-span-1) -->
+    <div class="row g-4" style="margin-bottom: 2rem;">
+        <!-- Slip Status Bar Chart: 2 columns on desktop -->
+        <div class="col-lg-8">
+            <div class="chart-card">
+                <!-- Chart Header: mb-6 -->
+                <div class="d-flex justify-content-between align-items-start" style="margin-bottom: 1.5rem;">
+                    <div>
+                        <h3 class="chart-title">
+                            <i class="bi bi-bar-chart-fill" style="color: #8B5CF6;"></i> Thống kê phiếu mượn
+                        </h3>
+                        <p class="chart-subtitle">Tình trạng các phiếu mượn trong hệ thống</p>
+                    </div>
+                    <!-- Legend inline (right side) -->
+                    <div class="d-none d-md-flex gap-3">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);"></div>
+                            <span style="font-size: 0.875rem; color: #6B7280;">Chờ duyệt</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: linear-gradient(135deg, #EC4899 0%, #F43F5E 100%);"></div>
+                            <span style="font-size: 0.875rem; color: #6B7280;">Đang mượn</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);"></div>
+                            <span style="font-size: 0.875rem; color: #6B7280;">Đã trả</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Chart Container: Fixed height 300px -->
+                <div style="height: 300px; width: 100%;">
+                    <canvas id="slipStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Pie Chart: 1 column on desktop -->
+        <div class="col-lg-4">
+            <div class="chart-card">
+                <!-- Chart Header: mb-6 -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 class="chart-title">
+                        <i class="bi bi-pie-chart-fill" style="color: #10B981;"></i> Phân loại sách
+                    </h3>
+                    <p class="chart-subtitle">Phân bổ theo thể loại</p>
+                </div>
+                <!-- Donut Chart: Height 250px -->
+                <div style="height: 250px; width: 100%;">
+                    <canvas id="categoriesChart"></canvas>
+                </div>
+                <!-- Custom Legend: mt-4 -->
+                <div style="margin-top: 1rem;" id="categoryLegend"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Books Section: mb-8 -->
+    <div style="margin-bottom: 2rem;">
+        <div class="chart-card">
+            <!-- Header: flex justify-between mb-6 -->
+            <div class="d-flex justify-content-between align-items-start" style="margin-bottom: 1.5rem;">
+                <div>
+                    <h3 class="chart-title">
+                        <i class="bi bi-trophy-fill" style="color: #F59E0B;"></i> Sách phổ biến nhất
+                    </h3>
+                    <p class="chart-subtitle">Top 5 đầu sách được mượn nhiều nhất</p>
+                </div>
+                <div style="width: 3rem; height: 3rem; background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                    <i class="bi bi-award-fill"></i>
+                </div>
+            </div>
+
+            <!-- Books List: space-y-4 -->
+            {% if popular_books %}
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for book, borrow_count in popular_books %}
+                <div style="padding: 1rem; background: linear-gradient(135deg, #FAF5FF 0%, #FFFFFF 100%); border-radius: 1rem; border-left: 4px solid {% if loop.index == 1 %}#F59E0B{% elif loop.index == 2 %}#EC4899{% elif loop.index == 3 %}#8B5CF6{% elif loop.index == 4 %}#10B981{% else %}#3B82F6{% endif %}; transition: all 0.3s ease;">
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- Rank Badge: w-10 h-10 rounded-full -->
+                        <div style="min-width: 2.5rem; height: 2.5rem; background: linear-gradient(135deg, {% if loop.index == 1 %}#F59E0B{% elif loop.index == 2 %}#EC4899{% elif loop.index == 3 %}#8B5CF6{% elif loop.index == 4 %}#10B981{% else %}#3B82F6{% endif %} 0%, {% if loop.index == 1 %}#FBBF24{% elif loop.index == 2 %}#F43F5E{% elif loop.index == 3 %}#EC4899{% elif loop.index == 4 %}#059669{% else %}#06B6D4{% endif %} 100%); border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.125rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">
+                            #{{ loop.index }}
+                        </div>
+                        
+                        <!-- Book Info -->
+                        <div class="flex-grow-1">
+                            <h5 style="margin: 0 0 0.25rem 0; color: #1F2937; font-size: 1rem; font-weight: 600;">
+                                {{ book.title }}
+                            </h5>
+                            <p style="margin: 0; color: #6B7280; font-size: 0.875rem;">
+                                <i class="bi bi-person"></i> 
+                                {% if book.authors %}
+                                    {{ book.authors[0].author_name }}
+                                {% else %}
+                                    Không rõ tác giả
+                                {% endif %}
+                            </p>
+                        </div>
+                        
+                        <!-- Borrow Count -->
+                        <div class="text-center" style="padding: 0.5rem 1rem; background: white; border-radius: 0.75rem; box-shadow: 0 2px 4px rgb(0 0 0 / 0.05);">
+                            <div style="color: {% if loop.index == 1 %}#F59E0B{% elif loop.index == 2 %}#EC4899{% elif loop.index == 3 %}#8B5CF6{% elif loop.index == 4 %}#10B981{% else %}#3B82F6{% endif %}; font-weight: 700; font-size: 1.25rem; margin-bottom: 0.125rem;">
+                                {{ borrow_count }}
+                            </div>
+                            <div style="color: #6B7280; font-size: 0.75rem;">lượt mượn</div>
+                        </div>
+                        
+                        <!-- Rating (placeholder) -->
+                        <div class="d-none d-md-flex align-items-center gap-1" style="padding: 0.5rem 1rem; background: white; border-radius: 0.75rem; box-shadow: 0 2px 4px rgb(0 0 0 / 0.05);">
+                            <i class="bi bi-star-fill" style="color: #FBBF24; font-size: 0.875rem;"></i>
+                            <span style="color: #1F2937; font-weight: 600; font-size: 0.875rem;">4.8</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5" style="color: #6B7280;">
+                <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p style="margin-top: 1rem;">Chưa có dữ liệu sách được mượn</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Color schemes matching CHARTS_AND_GRAPHS.md
+    const COLORS = {
+        purple: '#8B5CF6',
+        pink: '#EC4899',
+        orange: '#F59E0B',
+        green: '#10B981',
+        blue: '#3B82F6',
+        red: '#EF4444',
+        yellow: '#FBBF24',
+        teal: '#14B8A6'
+    };
+
+    const categoryColors = ['#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#EF4444', '#14B8A6', '#FBBF24'];
+
+    // Slip Status Chart (Bar Chart with Gradient)
+    const slipStatusCtx = document.getElementById('slipStatusChart').getContext('2d');
+    
+    // Create gradients
+    const purpleGradient = slipStatusCtx.createLinearGradient(0, 0, 0, 400);
+    purpleGradient.addColorStop(0, 'rgba(139, 92, 246, 0.8)');
+    purpleGradient.addColorStop(1, 'rgba(139, 92, 246, 0.3)');
+    
+    const pinkGradient = slipStatusCtx.createLinearGradient(0, 0, 0, 400);
+    pinkGradient.addColorStop(0, 'rgba(236, 72, 153, 0.8)');
+    pinkGradient.addColorStop(1, 'rgba(236, 72, 153, 0.3)');
+    
+    const orangeGradient = slipStatusCtx.createLinearGradient(0, 0, 0, 400);
+    orangeGradient.addColorStop(0, 'rgba(245, 158, 11, 0.8)');
+    orangeGradient.addColorStop(1, 'rgba(245, 158, 11, 0.3)');
+    
+    const greenGradient = slipStatusCtx.createLinearGradient(0, 0, 0, 400);
+    greenGradient.addColorStop(0, 'rgba(16, 185, 129, 0.8)');
+    greenGradient.addColorStop(1, 'rgba(16, 185, 129, 0.3)');
+    
+    const slipStatusData = {
+        labels: [
+            {% for status, count in slip_status_stats %}
+                {% if status.value == 'pending' %}'Chờ duyệt'
+                {% elif status.value == 'borrowed' %}'Đang mượn'
+                {% elif status.value == 'returned' %}'Đã trả'
+                {% elif status.value == 'cancelled' %}'Đã hủy'
+                {% else %}'{{ status.value|title }}'{% endif %}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ],
+        datasets: [{
+            label: 'Số lượng phiếu',
+            data: [
+                {% for status, count in slip_status_stats %}
+                    {{ count }}{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
+            backgroundColor: [purpleGradient, pinkGradient, greenGradient, orangeGradient],
+            borderRadius: 8,
+            borderWidth: 0
+        }]
+    };
+    
+    new Chart(slipStatusCtx, {
+        type: 'bar',
+        data: slipStatusData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'white',
+                    titleColor: '#1f2937',
+                    bodyColor: '#6b7280',
+                    borderColor: '#e5e7eb',
+                    borderWidth: 1,
+                    padding: 12,
+                    displayColors: false,
+                    cornerRadius: 8
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#f0f0f0',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        color: '#9ca3af',
+                        stepSize: 1,
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false,
+                        drawBorder: false
+                    },
+                    ticks: {
+                        color: '#9ca3af',
+                        font: {
+                            size: 12
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Categories Chart (Donut Chart)
+    const categoriesCtx = document.getElementById('categoriesChart').getContext('2d');
+    const categoriesData = {
+        labels: [
+            {% for category_name, count in categories_stats %}
+                '{{ category_name }}'{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ],
+        datasets: [{
+            data: [
+                {% for category_name, count in categories_stats %}
+                    {{ count }}{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
+            backgroundColor: categoryColors,
+            borderWidth: 0,
+            hoverOffset: 10
+        }]
+    };
+    
+    new Chart(categoriesCtx, {
+        type: 'doughnut',
+        data: categoriesData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'white',
+                    titleColor: '#1f2937',
+                    bodyColor: '#6b7280',
+                    borderColor: '#e5e7eb',
+                    borderWidth: 1,
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + ' cuốn';
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Custom Legend for Categories
+    const legendContainer = document.getElementById('categoryLegend');
+    const categoryLabels = [
+        {% for category_name, count in categories_stats %}
+            { name: '{{ category_name }}', value: {{ count }} }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    categoryLabels.forEach((cat, index) => {
+        const div = document.createElement('div');
+        div.className = 'd-flex justify-content-between align-items-center mb-2';
+        div.innerHTML = `
+            <div class="d-flex align-items-center gap-2">
+                <div class="legend-color" style="background-color: ${categoryColors[index % categoryColors.length]}"></div>
+                <span style="font-size: 0.875rem; color: #6b7280;">${cat.name}</span>
+            </div>
+            <span style="font-size: 0.875rem; color: #1f2937; font-weight: 600;">${cat.value}</span>
+        `;
+        legendContainer.appendChild(div);
+    });
+</script>
+{% endblock %}

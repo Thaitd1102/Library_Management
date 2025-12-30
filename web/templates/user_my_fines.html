@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Phiếu phạt - Hệ thống thư viện{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4"><i class="bi bi-cash"></i> Phiếu phạt của tôi</h1>
+
+    <!-- Summary Card -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Tổng tiền phạt chưa thanh toán</h5>
+                    <h2 class="mb-0">{{ "{:,.0f}".format(total_unpaid) }} VNĐ</h2>
+                    {% if total_unpaid > 0 %}
+                        <small><i class="bi bi-exclamation-triangle"></i> Vui lòng liên hệ thư viện để thanh toán</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="alert alert-warning">
+                <h6><i class="bi bi-info-circle"></i> Lưu ý quan trọng</h6>
+                <ul class="mb-0">
+                    <li>Phiếu phạt chưa thanh toán sẽ không thể mượn sách mới</li>
+                    <li>Liên hệ thư viện để thanh toán phiếu phạt</li>
+                    <li>Trả sách đúng hạn để tránh bị phạt</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fines List -->
+    {% if fines %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Danh sách phiếu phạt</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Mã phiếu</th>
+                                <th>Ngày tạo</th>
+                                <th>Lý do</th>
+                                <th>Số tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày thanh toán</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fine in fines %}
+                            <tr>
+                                <td><strong>#{{ fine.fine_id }}</strong></td>
+                                <td>{{ fine.created_at.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ fine.reason }}</td>
+                                <td>
+                                    <strong class="{% if fine.status.value == 'unpaid' %}text-danger{% else %}text-success{% endif %}">
+                                        {{ "{:,.0f}".format(fine.amount) }} VNĐ
+                                    </strong>
+                                </td>
+                                <td>
+                                    {% if fine.status.value == 'unpaid' %}
+                                        <span class="badge bg-danger">Chưa thanh toán</span>
+                                    {% elif fine.status.value == 'paid' %}
+                                        <span class="badge bg-success">Đã thanh toán</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ fine.status.value }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if fine.paid_date %}
+                                        {{ fine.paid_date.strftime('%d/%m/%Y') }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if fine.notes %}
+                                        <small>{{ fine.notes[:50] }}{% if fine.notes|length > 50 %}...{% endif %}</small>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-secondary">
+                                <td colspan="3" class="text-end"><strong>Tổng cộng:</strong></td>
+                                <td colspan="4">
+                                    <strong class="text-danger">
+                                        Chưa thanh toán: {{ "{:,.0f}".format(total_unpaid) }} VNĐ
+                                    </strong>
+                                    |
+                                    <strong class="text-success">
+                                        Đã thanh toán: {{ "{:,.0f}".format(fines|selectattr('status.value', 'equalto', 'paid')|map(attribute='amount')|sum) }} VNĐ
+                                    </strong>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if total_pages > 1 %}
+                <div style="display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1.5rem; flex-wrap: wrap;">
+                    {% if page > 1 %}
+                        <a href="?page={{ page - 1 }}" 
+                           style="padding: 0.5rem 1rem; background: white; color: #8B5CF6; border: 2px solid #8B5CF6; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                           onmouseover="this.style.background='#8B5CF6'; this.style.color='white';" 
+                           onmouseout="this.style.background='white'; this.style.color='#8B5CF6';">
+                            <i class="bi bi-chevron-left"></i> Trước
+                        </a>
+                    {% endif %}
+                    
+                    {% for p in range(1, total_pages + 1) %}
+                        {% if p == page %}
+                            <span style="padding: 0.5rem 1rem; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; border-radius: 0.5rem; font-weight: 700; box-shadow: 0 4px 6px rgba(139,92,246,0.3);">{{ p }}</span>
+                        {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                            <a href="?page={{ p }}" 
+                               style="padding: 0.5rem 1rem; background: white; color: #6B7280; border: 2px solid #E5E7EB; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                               onmouseover="this.style.borderColor='#8B5CF6'; this.style.color='#8B5CF6';" 
+                               onmouseout="this.style.borderColor='#E5E7EB'; this.style.color='#6B7280';">{{ p }}</a>
+                        {% elif p == page - 3 or p == page + 3 %}
+                            <span style="padding: 0.5rem 1rem; color: #9CA3AF;">...</span>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page < total_pages %}
+                        <a href="?page={{ page + 1 }}" 
+                           style="padding: 0.5rem 1rem; background: white; color: #8B5CF6; border: 2px solid #8B5CF6; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s;"
+                           onmouseover="this.style.background='#8B5CF6'; this.style.color='white';" 
+                           onmouseout="this.style.background='white'; this.style.color='#8B5CF6';">
+                            Tiếp <i class="bi bi-chevron-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-check-circle display-1 text-success"></i>
+                <p class="text-muted mt-3">Bạn không có phiếu phạt nào!</p>
+                <p class="text-success">Hãy tiếp tục giữ thói quen trả sách đúng hạn nhé!</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

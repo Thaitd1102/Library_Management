@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}Danh sách sách - Hệ thống quản lý thư viện{% endblock %}
+
+{% block content %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
+        padding: 2rem;
+        border-radius: 1rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .page-header h1 i {
+        font-size: 2.5rem;
+    }
+    .btn-add {
+        background: linear-gradient(145deg, #ffffff, #f0f0f0);
+        color: #8B5CF6;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        box-shadow: 5px 5px 15px rgba(139, 92, 246, 0.3), 
+                    -5px -5px 15px rgba(255, 255, 255, 0.8),
+                    inset 0 0 0 rgba(139, 92, 246, 0);
+    }
+    .btn-add:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 7px 7px 20px rgba(139, 92, 246, 0.4), 
+                    -7px -7px 20px rgba(255, 255, 255, 0.9),
+                    inset 2px 2px 5px rgba(139, 92, 246, 0.1);
+        color: #8B5CF6;
+    }
+    .search-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+    .search-input {
+        border: 2px solid #E5E7EB;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+    .search-input:focus {
+        border-color: #8B5CF6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        outline: none;
+    }
+    .search-btn {
+        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+        border: none;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(139, 92, 246, 0.4);
+    }
+    .content-card {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .content-card-body {
+        padding: 1.5rem;
+    }
+    .table-modern {
+        margin: 0;
+    }
+    .table-modern thead th {
+        background: #F9FAFB;
+        color: #374151;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1rem;
+        border: none;
+    }
+    .table-modern tbody tr {
+        border-bottom: 1px solid #F3F4F6;
+        transition: all 0.2s;
+    }
+    .table-modern tbody tr:hover {
+        background: #F9FAFB;
+    }
+    .table-modern tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border: none;
+    }
+    .book-image {
+        width: 60px;
+        height: 80px;
+        border-radius: 0.5rem;
+        object-fit: cover;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        transition: all 0.3s;
+    }
+    .book-image:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .no-image {
+        width: 60px;
+        height: 80px;
+        background: linear-gradient(135deg, #E5E7EB, #D1D5DB);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.625rem;
+        color: #9CA3AF;
+        border-radius: 0.5rem;
+        font-weight: 600;
+    }
+    .category-badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+        color: #1E40AF;
+        display: inline-block;
+    }
+    .btn-view {
+        background: linear-gradient(145deg, #8B5CF6, #7C3AED);
+        border: none;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: all 0.3s;
+        box-shadow: 4px 4px 12px rgba(124, 58, 237, 0.4), 
+                    -2px -2px 8px rgba(139, 92, 246, 0.3),
+                    inset 0 0 0 rgba(0, 0, 0, 0);
+        margin-right: 0.5rem;
+    }
+    .btn-view:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 6px 6px 16px rgba(124, 58, 237, 0.5), 
+                    -3px -3px 10px rgba(139, 92, 246, 0.4),
+                    inset 2px 2px 4px rgba(0, 0, 0, 0.2);
+        color: white;
+    }
+    .btn-edit {
+        background: linear-gradient(145deg, #F59E0B, #D97706);
+        border: none;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: all 0.3s;
+        box-shadow: 4px 4px 12px rgba(217, 119, 6, 0.4), 
+                    -2px -2px 8px rgba(251, 191, 36, 0.3),
+                    inset 0 0 0 rgba(0, 0, 0, 0);
+    }
+    .btn-edit:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 6px 6px 16px rgba(217, 119, 6, 0.5), 
+                    -3px -3px 10px rgba(251, 191, 36, 0.4),
+                    inset 2px 2px 4px rgba(0, 0, 0, 0.2);
+        color: white;
+    }
+    .empty-state {
+        background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+        border: none;
+        border-radius: 0.75rem;
+        padding: 3rem;
+        text-align: center;
+        color: #1E40AF;
+        font-weight: 500;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.7;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <i class="bi bi-book-fill"></i>
+            Danh sách sách
+        </h1>
+        <a href="{{ url_for('book_create') }}" class="btn btn-add">
+            <i class="bi bi-plus-circle-fill"></i> Thêm sách mới
+        </a>
+    </div>
+
+    <!-- Search -->
+    <div class="search-card">
+        <form method="GET" action="{{ url_for('books') }}" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" name="search" class="form-control search-input" 
+                       placeholder="🔍 Tìm kiếm theo tên sách..." 
+                       value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn search-btn w-100">
+                    <i class="bi bi-search"></i> Tìm kiếm
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- List -->
+    <div class="content-card">
+        <div class="content-card-body">
+            {% if books %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Ảnh</th>
+                                <th>ID</th>
+                                <th>ISBN</th>
+                                <th>Tên sách</th>
+                                <th>Tác giả</th>
+                                <th>Thể loại</th>
+                                <th>NXB</th>
+                                <th>Năm</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for book in books %}
+                            <tr>
+                                <td>
+                                    {% if book.image %}
+                                        <img src="{{ url_for('static', filename='uploads/books/' + book.image) }}" 
+                                             alt="{{ book.title }}" 
+                                             class="book-image">
+                                    {% else %}
+                                        <div class="no-image">
+                                            No Image
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td><strong style="color: #6B7280;">{{ book.book_id }}</strong></td>
+                                <td>{{ book.isbn or 'N/A' }}</td>
+                                <td><strong style="color: #1F2937;">{{ book.title }}</strong></td>
+                                <td>
+                                    {% if book.authors %}
+                                        {{ book.authors|map(attribute='full_name')|join(', ') }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if book.category %}
+                                        <span class="category-badge">{{ book.category.category_name }}</span>
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ book.publisher.publisher_name if book.publisher else 'N/A' }}</td>
+                                <td>{{ book.publication_year or 'N/A' }}</td>
+                                <td>
+                                    <a href="{{ url_for('book_detail', book_id=book.book_id) }}" class="btn btn-view">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+                                    <a href="{{ url_for('book_edit', book_id=book.book_id) }}" class="btn btn-edit">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="padding: 1rem; background: #F9FAFB; border-radius: 0.5rem; margin-top: 1rem;">
+                    <span style="color: #6B7280;">Tổng số:</span> 
+                    <strong style="color: #1F2937;">{{ books|length }}</strong> sách
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-book-fill"></i>
+                    <div>Chưa có sách nào trong hệ thống!</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

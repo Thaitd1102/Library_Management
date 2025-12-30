@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết phiếu mượn{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <a href="{{ url_for('borrow_slips') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-card-text"></i> Thông tin phiếu mượn</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="150">Mã phiếu:</th>
+                            <td><strong>{{ slip.slip_code }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Độc giả:</th>
+                            <td>{{ slip.user.full_name }} ({{ slip.user.card_number }})</td>
+                        </tr>
+                        <tr>
+                            <th>Nhân viên:</th>
+                            <td>{{ slip.employee.full_name if slip.employee else 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày mượn:</th>
+                            <td>{{ slip.borrow_date.strftime('%d/%m/%Y') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày hẹn trả:</th>
+                            <td>{{ slip.due_date.strftime('%d/%m/%Y') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày trả:</th>
+                            <td>{{ slip.return_date.strftime('%d/%m/%Y') if slip.return_date else 'Chưa trả' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Trạng thái:</th>
+                            <td>
+                                {% if slip.status.value == 'pending' %}
+                                    <span class="badge bg-info">Chờ duyệt</span>
+                                {% elif slip.status.value == 'borrowed' %}
+                                    <span class="badge bg-warning">Đang mượn</span>
+                                {% elif slip.status.value == 'returned' %}
+                                    <span class="badge bg-success">Đã trả</span>
+                                {% elif slip.status.value == 'cancelled' %}
+                                    <span class="badge bg-danger">Đã hủy</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ slip.status.value }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if slip.notes %}
+                        <tr>
+                            <th>Ghi chú:</th>
+                            <td>
+                                <div class="alert alert-warning mb-0">
+                                    <i class="bi bi-info-circle"></i> {{ slip.notes }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-book"></i> 
+                        {% if slip.status.value == 'cancelled' %}
+                            Sách trong phiếu ({{ slip.borrow_details|length }})
+                        {% else %}
+                            Sách mượn ({{ slip.borrow_details|length }})
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if slip.borrow_details %}
+                        <div class="list-group">
+                            {% for detail in slip.borrow_details %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>{{ detail.book_copy.book.title }}</strong><br>
+                                        <small>Barcode: {{ detail.book_copy.barcode }}</small><br>
+                                        <small>Tình trạng mượn: {{ detail.condition_borrowed or 'N/A' }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        {% if slip.status.value == 'cancelled' %}
+                                            <span class="badge bg-secondary">Đã hủy</span>
+                                        {% elif detail.status.value == 'borrowed' %}
+                                            <span class="badge bg-warning">Đang mượn</span>
+                                        {% elif detail.status.value == 'returned' %}
+                                            <span class="badge bg-success">Đã trả</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ detail.status.value }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning mb-0">
+                            Không có sách nào trong phiếu mượn
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

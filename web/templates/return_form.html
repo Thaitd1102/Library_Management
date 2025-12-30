@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Trả sách - Phiếu #{{ slip.slip_id }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <a href="{{ url_for('borrow_pending') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <h1 class="mb-4"><i class="bi bi-arrow-return-left"></i> Trả sách - Phiếu #{{ slip.slip_id }}</h1>
+
+    <!-- Info Card -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-person"></i> Thông tin độc giả</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Họ tên:</strong> {{ slip.user.full_name }}</p>
+                    <p><strong>Số thẻ:</strong> {{ slip.user.card_number }}</p>
+                    <p><strong>Điện thoại:</strong> {{ slip.user.phone }}</p>
+                    <p class="mb-0"><strong>Trạng thái thẻ:</strong> 
+                        <span class="badge bg-{{ 'success' if slip.user.card_status.value == 'active' else 'danger' }}">
+                            {{ slip.user.card_status.value }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar"></i> Thông tin phiếu mượn</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Ngày mượn:</strong> {{ slip.borrow_date.strftime('%d/%m/%Y') }}</p>
+                    <p><strong>Hạn trả:</strong> {{ slip.due_date.strftime('%d/%m/%Y') }}</p>
+                    {% if overdue_days > 0 %}
+                        <p><strong class="text-danger">Quá hạn:</strong> 
+                            <span class="badge bg-danger">{{ overdue_days }} ngày</span>
+                        </p>
+                        <p><strong>Phạt quá hạn dự kiến:</strong> 
+                            <span class="text-danger">{{ "{:,.0f}".format(overdue_days * 5000) }}đ</span>
+                            <small class="text-muted">(5,000đ/ngày, tối đa 500,000đ)</small>
+                        </p>
+                    {% else %}
+                        <p class="mb-0"><strong class="text-success">Trả đúng hạn</strong></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Return Form -->
+    <form method="POST" action="{{ url_for('process_return', slip_id=slip.slip_id) }}">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-list-check"></i> Danh sách sách cần trả</h5>
+            </div>
+            <div class="card-body">
+                {% for detail in slip.borrow_details %}
+                    {% if not detail.actual_return_date %}
+                    <div class="border rounded p-3 mb-3 bg-light">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-primary">{{ detail.book_copy.book.title }}</h6>
+                                <p class="mb-1">
+                                    <strong>Barcode:</strong> <code>{{ detail.book_copy.barcode }}</code><br>
+                                    <strong>Vị trí:</strong> {{ detail.book_copy.location }}<br>
+                                    <strong>Giá sách:</strong> {{ "{:,.0f}".format(detail.book_copy.book.price if detail.book_copy.book.price else 100000) }}đ
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Trạng thái trả sách</label>
+                                    <select class="form-select return-status" name="status_{{ detail.detail_id }}" 
+                                            onchange="updateReturnStatus({{ detail.detail_id }}, {{ detail.book_copy.book.price if detail.book_copy.book.price else 100000 }}, {{ overdue_days }})" required>
+                                        <option value="">-- Chọn trạng thái --</option>
+                                        <option value="returned">Trả đầy đủ</option>
+                                        <option value="lost">Mất sách</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3" id="conditionDiv_{{ detail.detail_id }}" style="display: none;">
+                                    <label class="form-label">Tình trạng sách</label>
+                                    <select class="form-select" name="condition_{{ detail.detail_id }}" 
+                                            onchange="updateConditionFine({{ detail.detail_id }}, {{ detail.book_copy.book.price if detail.book_copy.book.price else 100000 }}, {{ overdue_days }})">
+                                        <option value="good">Tốt - Nguyên vẹn, không hư hỏng</option>
+                                        <option value="fair" selected>Bình thường - Có dấu cũ nhẹ</option>
+                                        <option value="damaged">Hư hỏng - Rách, ướt, mất trang (phạt 30% giá)</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Ghi chú</label>
+                                    <input type="text" class="form-control" name="notes_{{ detail.detail_id }}" 
+                                           placeholder="Ghi chú tình trạng sách...">
+                                </div>
+
+                                <!-- Fine Preview -->
+                                <div id="finePreview_{{ detail.detail_id }}" class="alert alert-warning" style="display: none;">
+                                    <strong>Tổng phạt:</strong> <span id="fineAmount_{{ detail.detail_id }}">0đ</span>
+                                    <div id="fineBreakdown_{{ detail.detail_id }}" class="small mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>Tổng tiền phạt:</strong> <span id="totalFine" class="text-danger fs-4">0đ</span>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-secondary" onclick="history.back()">
+                            <i class="bi bi-x"></i> Hủy
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Xác nhận trả sách
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function updateReturnStatus(detailId, bookPrice, overdueDays) {
+    const statusSelect = document.querySelector(`select[name="status_${detailId}"]`);
+    const conditionDiv = document.getElementById(`conditionDiv_${detailId}`);
+    const finePreview = document.getElementById(`finePreview_${detailId}`);
+    const fineAmount = document.getElementById(`fineAmount_${detailId}`);
+    const fineBreakdown = document.getElementById(`fineBreakdown_${detailId}`);
+    
+    const status = statusSelect.value;
+    let totalFine = 0;
+    let breakdown = '';
+    
+    if (status === 'returned') {
+        // Trả đầy đủ - hiện chọn tình trạng
+        conditionDiv.style.display = 'block';
+        
+        // Tính phạt quá hạn
+        if (overdueDays > 0) {
+            const overdueFine = Math.min(overdueDays * 5000, 500000);
+            totalFine = overdueFine;
+            breakdown = `<div>📅 Quá hạn ${overdueDays} ngày: ${overdueFine.toLocaleString()}đ</div>`;
+        }
+        
+        // Kiểm tra tình trạng sách
+        const conditionSelect = document.querySelector(`select[name="condition_${detailId}"]`);
+        if (conditionSelect && conditionSelect.value === 'damaged') {
+            const damageFine = Math.floor(bookPrice * 0.3);
+            totalFine += damageFine;
+            breakdown += `<div>🔧 Hư hỏng (30% giá): ${damageFine.toLocaleString()}đ</div>`;
+        }
+        
+        if (totalFine > 0) {
+            finePreview.style.display = 'block';
+        } else {
+            finePreview.style.display = 'none';
+        }
+        
+    } else if (status === 'lost') {
+        // Mất sách
+        conditionDiv.style.display = 'none';
+        finePreview.style.display = 'block';
+        
+        const processingFee = 50000; // Phí xử lý
+        const overdueFine = overdueDays > 0 ? Math.min(overdueDays * 5000, 500000) : 0;
+        
+        totalFine = bookPrice + processingFee + overdueFine;
+        
+        breakdown = `
+            <div>📚 Giá sách: ${bookPrice.toLocaleString()}đ</div>
+            <div>📋 Phí xử lý: ${processingFee.toLocaleString()}đ</div>
+        `;
+        if (overdueDays > 0) {
+            breakdown += `<div>📅 Quá hạn ${overdueDays} ngày: ${overdueFine.toLocaleString()}đ</div>`;
+        }
+    }
+    
+    fineAmount.textContent = totalFine.toLocaleString() + 'đ';
+    fineBreakdown.innerHTML = breakdown;
+    
+    // Update total
+    updateTotalFine();
+}
+
+function updateConditionFine(detailId, bookPrice, overdueDays) {
+    // Gọi lại updateReturnStatus để tính toán lại với condition mới
+    updateReturnStatus(detailId, bookPrice, overdueDays);
+}
+
+function updateTotalFine() {
+    let total = 0;
+    document.querySelectorAll('[id^="fineAmount_"]').forEach(elem => {
+        const amount = parseInt(elem.textContent.replace(/[^\d]/g, ''));
+        if (!isNaN(amount)) {
+            total += amount;
+        }
+    });
+    document.getElementById('totalFine').textContent = total.toLocaleString() + 'đ';
+}
+</script>
+{% endblock %}
